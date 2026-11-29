@@ -137,7 +137,7 @@ export default function PwaPillNav() {
     };
   }, [moreOpen, pathname]);
 
-  if (standalone !== true || pathname?.startsWith("/admin") || isExamMode) return null;
+  if (standalone !== true || pathname === "/" || pathname?.startsWith("/admin") || isExamMode) return null;
 
   const preview = pathname?.endsWith("/preview") ?? false;
 

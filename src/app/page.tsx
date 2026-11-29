@@ -14,7 +14,7 @@ const faq = [
 ];
 
 export default function Home() {
-  return <div className={`${theme.homeTheme} ${styles.page}`}>
+  return <div className={`${theme.homeTheme} ${styles.page}`} data-landing-page>
     <a className={styles.skipLink} href="#conteudo">Pular para o conteúdo</a>
     <HomeHeader><div className={styles.headerInner}>
       <Link href="/" className={styles.brand} aria-label="Meta Aprovação — início"><MetaMark/><span className={styles.brandName}>Meta Aprovação</span></Link>
