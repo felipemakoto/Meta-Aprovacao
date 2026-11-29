@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./information.module.css";
 import {AnalyticsPreferences} from "./analytics";
-import {usePwa} from "./pwa/provider";
+import {InstallLink,usePwa} from "./pwa/provider";
 
 export default function SiteFooter() {
   const pathname = usePathname();
@@ -22,8 +22,9 @@ export default function SiteFooter() {
         <span aria-hidden="true">·</span>
         <Link href="/privacidade">Privacidade</Link>
         <span aria-hidden="true">·</span>
-        <AnalyticsPreferences />
+        <AnalyticsPreferences />{pathname === "/" && <InstallLink/>}
       </nav>
     </footer>
   );
 }
+

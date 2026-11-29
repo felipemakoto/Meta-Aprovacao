@@ -154,3 +154,50 @@
   .page *, .page *::before, .page *::after { animation: none; transition: none; scroll-behavior: auto; }
   .primaryButton:active, .startButton:active, .secondaryButton:active, .studyOptions a:hover > svg:last-child, .studyOptions a:focus-visible > svg:last-child { transform: none; }
 }
+.quickNav { display:flex; align-items:center; gap:clamp(8px,3vw,24px); font-weight:650; }
+.quickNav a { display:inline-flex; align-items:center; min-height:44px; }
+.quickNav .primaryButton { padding:8px clamp(9px,2vw,18px); font-size:clamp(13px,2vw,16px); }
+.landingSection { width:min(100% - 40px,var(--home-width)); margin:auto; padding-block:clamp(32px,5vw,64px); border-top:1px solid var(--home-line); }
+.landingSection h2 { font:500 clamp(30px,4vw,46px)/1.12 var(--home-display,Georgia),serif; margin:0 0 18px; }
+.landingSection h3 { font-size:1.35rem; font-weight:700; margin:1em 0 .45em; }
+.landingSection p { max-width:70ch; line-height:1.65; margin:10px 0 18px; }
+.samples,.plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:16px; }
+.samples article,.plans article { padding:clamp(18px,3vw,32px); border:1px solid var(--home-line); border-radius:18px; background:var(--home-paper); }
+.samples h3,.plans h3 { margin-top:0; }
+.radarRow + .radarRow { margin-top: 16px; }
+.radarRow > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.radarRow strong { font-size: .95rem; font-variant-numeric: tabular-nums; }
+.radarRow progress { appearance: none; display: block; width: 100%; height: 8px; margin-top: 7px; overflow: hidden; border: 0; border-radius: 99px; background: var(--home-sage); }
+.radarRow progress::-webkit-progress-bar { background: var(--home-sage); border-radius: inherit; }
+.radarRow progress::-webkit-progress-value { background: var(--home-green); border-radius: 99px; }
+.radarRow progress::-moz-progress-bar { background: var(--home-green); border-radius: 99px; }
+.samples dt { font-weight:700; margin-top:12px; }
+.landingSection summary { cursor:pointer; padding:14px 0; font-weight:650; }
+.landingSection details { border-top:1px solid var(--home-line); margin-top:12px; }
+.plans .featured { border:2px solid var(--home-green); background:var(--home-sage); }
+.plans ul { padding-inline-start:20px; list-style:disc; margin:16px 0; line-height:1.7; }
+.landingSection a:not(.primaryButton) { text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:400px){.headerInner {gap:6px}.headerInner .brand {gap:4px}.headerInner .brandName{font-size:15px}.quickNav {gap:7px;font-size:14px}}
+.heroCopy > .primaryButton { margin-block-start: clamp(24px, 3vw, 38px); }
+@media (max-width: 479px) {
+  .headerInner { flex-wrap: wrap; border-radius: 22px; gap: 8px 12px; padding: 10px 14px; }
+  .headerInner .brandName { max-width: none; white-space: nowrap; }
+  .quickNav { margin-inline-start: auto; gap: 14px; }
+  .quickNav .primaryButton { white-space: nowrap; }
+  .heroInner { grid-template-columns: minmax(0,1fr); }
+  .heroCopy > .primaryButton { width: 100%; min-height: 54px; }
+  .demo { width: 100%; min-width: 0; }
+}
+.finalCall { background: #283d2d; color: #fff; }
+.finalCallInner { width: min(calc(100% - 40px), var(--home-width)); margin: auto; padding-block: clamp(52px, 7vw, 92px); display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(28px, 7vw, 92px); align-items: end; }
+.finalSteps { grid-column: 2; grid-row: 1 / 3; align-self: center; margin: 0; padding-left: 2em; list-style: decimal-leading-zero; }
+.finalSteps li { padding: 14px 0 14px 8px; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.4; }
+.finalSteps li + li { border-top: 1px solid #647767; }
+.finalSteps li::marker { color: #b5dfa9; font-weight: 700; font-variant-numeric: tabular-nums; }
+.finalCall h2 { margin: 0; font: 500 clamp(26px, 3vw, 38px)/1.15 "Meta Lora", Georgia, serif; }
+.finalCall p { margin: 8px 0 0; color: #dfebde; }
+.finalCall a { justify-self: start; align-self: start; }
+@media (max-width: 719px) {
+  .finalCallInner { grid-template-columns: 1fr; gap: 18px; }
+  .finalSteps { display: none; }
+}
