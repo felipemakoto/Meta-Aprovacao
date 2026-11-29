@@ -8,7 +8,7 @@ import PwaPillNav from "./pill-nav";
 
 type InstallEvent=Event & {prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>};
 type Release={version:string;build:string};
-type PwaState={standalone:boolean|null;os:Platform|null;instructions:string;canInstall:boolean;install:()=>Promise<void>;message:string;available:Release|null;waiting:boolean;update:()=>void;workerError:boolean;isAdmin:boolean};
+type PwaState={mobileStandalone:boolean;standalone:boolean|null;os:Platform|null;instructions:string;canInstall:boolean;install:()=>Promise<void>;message:string;available:Release|null;waiting:boolean;update:()=>void;workerError:boolean;isAdmin:boolean};
 const Context=createContext<PwaState|null>(null);
 export function usePwa(){const state=useContext(Context);if(!state)throw Error("Missing PwaProvider");return state;}
 function UpdateNotice(){
@@ -50,6 +50,7 @@ export default function PwaProvider({children}:{children:ReactNode}){
   const worker=registration.current?.waiting;
   if(worker){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});worker.postMessage({type:'ACTIVATE_UPDATE'});}else location.reload();
  }
+ const mobileStandalone=standalone===true&&(os==="ios"||os==="android");
  const newer=available?.build&&appRelease.build&&available.build!==appRelease.build;
  useEffect(()=>{
   if(standalone!==true)return;
@@ -63,8 +64,9 @@ export default function PwaProvider({children}:{children:ReactNode}){
  useEffect(()=>{
   if(standalone===true){document.documentElement.dataset.pwa="standalone";}
   else{delete document.documentElement.dataset.pwa;}
- },[standalone]);
- return <Context.Provider value={{standalone,os,instructions,canInstall,install,message,available,waiting,update,workerError,isAdmin:standalone===true&&isAdmin}}>{children}{standalone===true&&(waiting||newer)&&<UpdateNotice/>}<PwaPillNav/></Context.Provider>;
+  document.documentElement.toggleAttribute("data-pwa-mobile",mobileStandalone);
+ },[standalone,mobileStandalone]);
+ return <Context.Provider value={{mobileStandalone,standalone,os,instructions,canInstall,install,message,available,waiting,update,workerError,isAdmin:standalone===true&&isAdmin}}>{children}{standalone===true&&(waiting||newer)&&<UpdateNotice/>}<PwaPillNav/></Context.Provider>;
 }
 export function InstallLink({className}:{className?:string}){const {standalone}=usePwa();return standalone===false?<Link href="/baixar" className={className}>Instalar</Link>:null;}
 export {appRelease,releaseLabel};

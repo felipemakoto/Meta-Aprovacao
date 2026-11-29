@@ -103,7 +103,7 @@ function NavIcon({ name }: { name: IconName }) {
 }
 
 export default function PwaPillNav() {
-  const { standalone, isAdmin } = usePwa();
+  const { mobileStandalone, isAdmin } = usePwa();
   const pathname = usePathname();
   const [menu, setMenu] = useState({ pathname, open: false });
   if (menu.pathname !== pathname) setMenu({ pathname, open: false });
@@ -137,7 +137,7 @@ export default function PwaPillNav() {
     };
   }, [moreOpen, pathname]);
 
-  if (standalone !== true || pathname === "/" || pathname?.startsWith("/admin") || isExamMode) return null;
+  if (!mobileStandalone || pathname === "/" || pathname?.startsWith("/admin") || isExamMode) return null;
 
   const preview = pathname?.endsWith("/preview") ?? false;
 

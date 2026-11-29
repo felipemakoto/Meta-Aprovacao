@@ -2,4 +2,4 @@
 .notice.announcement { justify-content: space-between; z-index: 249; }
 .announcement p { white-space: pre-wrap; overflow-wrap: anywhere; }
 :global(body:has([data-cookie-notice])) .announcement { display: none; }
-:global(html[data-pwa="standalone"]) .notice.announcement { bottom: calc(92px + env(safe-area-inset-bottom)); }
+:global(html[data-pwa="standalone"][data-pwa-mobile]) .notice.announcement { bottom: calc(92px + env(safe-area-inset-bottom)); }

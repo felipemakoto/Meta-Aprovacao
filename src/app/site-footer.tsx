@@ -8,8 +8,8 @@ import {InstallLink,usePwa} from "./pwa/provider";
 
 export default function SiteFooter() {
   const pathname = usePathname();
-  const { standalone } = usePwa();
-  if (standalone === true || pathname?.startsWith("/admin")) return null;
+  const { mobileStandalone } = usePwa();
+  if (mobileStandalone || pathname?.startsWith("/admin")) return null;
 
   return (
     <footer className={styles.footer}>
