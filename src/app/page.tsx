@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getVerifiedUser } from "@/lib/auth/user";
 import { MetaMark } from "./home-art";
 import HomeDemo from "./home-demo";
 import HomeHeader from "./home-header";
@@ -13,7 +15,9 @@ const faq = [
   ["As questões são de provas anteriores ou inéditas?", "O banco de treino reúne questões inéditas elaboradas a partir dos temas e habilidades cobrados pela ETEC e pelo IFSP. A biblioteca de provas anteriores dá acesso aos cadernos oficiais e gabaritos."],
 ];
 
-export default function Home() {
+export default async function Home() {
+  const user = await getVerifiedUser().catch(() => null);
+  if (user?.email_confirmed_at) redirect("/dashboard");
   return <div className={`${theme.homeTheme} ${styles.page}`} data-landing-page>
     <a className={styles.skipLink} href="#conteudo">Pular para o conteúdo</a>
     <HomeHeader><div className={styles.headerInner}>

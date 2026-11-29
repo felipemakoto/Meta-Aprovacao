@@ -25,7 +25,10 @@ export default function Result({ preview, initialResult, saved = false, initialR
       error => { if (active) setScreen({ kind: "error", expired: error instanceof ResultRequestError && [401,404].includes(error.status), login: saved && error instanceof ResultRequestError && error.status === 401 }); });
     return () => { active = false; };
   }, [preview, initialResult, retry, saved]);
-  return <StudyShell active="history" preview={!!preview} focus={!saved} hideAccount={intro} homeHref={saved ? "/login" : "/"} exit={<Link href={saved ? (preview ? "/dashboard/preview" : "/dashboard") : "/"}>{saved ? "Meus estudos" : "Início"}</Link>}><div className={base.page}>
+  const dashboardHref = preview ? "/dashboard/preview" : "/dashboard";
+  const studyResult = saved || !!(preview && initialReview) || continueHref === "/cadastro/confirmado";
+  const homeHref = studyResult ? dashboardHref : "/";
+  return <StudyShell active="history" preview={!!preview} focus={!saved} hideAccount={intro} homeHref={homeHref} exit={<Link href={homeHref}>{studyResult ? "Meus estudos" : "Início"}</Link>}><div className={base.page}>
 
     <main>{beforeContent}
       {screen.kind === "loading" && <CorrectionLoading title="Carregando seu resultado…" timed complete />}
@@ -33,16 +36,16 @@ export default function Result({ preview, initialResult, saved = false, initialR
         <h1>{screen.login ? "Entre para ver seu resultado" : screen.expired ? "Resultado indisponível." : "Não foi possível carregar o resultado."}</h1>
         <p>{screen.login ? "Use a conta em que você salvou o teste." : screen.expired ? saved ? "Ainda não há um resultado salvo nesta conta." : "Esta tentativa não foi finalizada, já foi salva na conta ou o prazo de acesso terminou." : "Confira sua conexão e tente novamente. Suas respostas não serão reenviadas."}</p>
         {!screen.expired && <button className={base.continue} onClick={() => { setScreen({ kind: "loading" }); setRetry(n => n + 1); }}>Tentar novamente</button>}
-        <Link className={base.returnLink} href="/">Voltar ao início</Link>
+        <Link className={base.returnLink} href={homeHref}>{studyResult ? "Voltar a Meus estudos" : "Voltar ao início"}</Link>
         <Link className={base.returnLink} href="/login">Minha conta</Link>
       </section>}
-      {screen.kind === "ready" && (intro?<IntroResult result={screen.result} continueHref={continueHref}/>:<ResultContent key={`${screen.result.id}-${initialReview ?? "summary"}`} result={screen.result} preview={!!preview} saved={saved} initialReview={initialReview} />)}
+      {screen.kind === "ready" && (intro?<IntroResult result={screen.result} continueHref={continueHref}/>:<ResultContent key={`${screen.result.id}-${initialReview ?? "summary"}`} result={screen.result} preview={!!preview} saved={saved} initialReview={initialReview} studyHref={studyResult ? dashboardHref : undefined} />)}
     </main>
     {preview && <p className={styles.preview}>Exemplo de resultado. Dados ilustrativos.</p>}
   </div></StudyShell>;
 }
 
-function ResultContent({ result, preview, saved, initialReview }: { result: QuizResult; preview: boolean; saved: boolean; initialReview?: "errors" | "all" }) {
+function ResultContent({ result, preview, saved, initialReview, studyHref }: { result: QuizResult; preview: boolean; saved: boolean; initialReview?: "errors" | "all"; studyHref?: string }) {
   const [review, setReview] = useState<{ mode: "errors" | "all"; index: number } | null>(initialReview ? { mode: initialReview === "errors" && result.score < result.total ? "errors" : "all", index: 0 } : null);
   const heading = useRef<HTMLHeadingElement>(null);
   const errors = result.questions.filter(q => !q.correct);
@@ -63,6 +66,7 @@ function ResultContent({ result, preview, saved, initialReview }: { result: Quiz
     <button className={base.continue} onClick={() => setReview(review.index + 1 < items.length ? { ...review, index: review.index + 1 } : null)}>{review.index + 1 < items.length ? "Próxima explicação" : "Concluir revisão"}<Image src="/icons/arrow-right.svg" width={23} height={23} alt="" /></button>
     {review.index > 0 && <button className={base.back} onClick={() => setReview({ ...review, index: review.index - 1 })}>Explicação anterior</button>}
     <button className={styles.secondary} onClick={() => setReview(null)}>Ver resumo</button>
+    {studyHref && <Link className={base.returnLink} href={studyHref}>Voltar a Meus estudos</Link>}
   </section>;
   return <section className={styles.summary}>
     <h1 className={styles.title} ref={heading} tabIndex={-1}>Seu resultado</h1>
@@ -78,7 +82,8 @@ function ResultContent({ result, preview, saved, initialReview }: { result: Quiz
     <button className={base.continue} onClick={() => setReview({ mode: errors.length ? "errors" : "all", index: 0 })}>{errors.length ? `Revisar ${errors.length === 1 ? "o erro" : `os ${errors.length} erros`}` : "Revisar respostas"}<Image src="/icons/arrow-right.svg" width={23} height={23} alt="" /></button>
     {errors.length > 0 && <button className={base.back} onClick={() => setReview({ mode: "all", index: 0 })}>Ver todas as respostas</button>}
     <Link className={`${styles.secondary} ${styles.secondaryLink}`} href={preview?"/simulados/preview":"/simulados"}>Fazer outro simulado</Link>
-    {saved ? <Link className={base.returnLink} href="/dashboard">Meus estudos</Link> : <SaveResult preview={preview} />}
+    {studyHref && <Link className={base.returnLink} href={studyHref}>Voltar a Meus estudos</Link>}
+    {!saved && !studyHref && <SaveResult preview={preview} />}
   </section>;
 }
 

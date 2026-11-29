@@ -7,7 +7,7 @@ import { readPublicSiteStatus } from "@/lib/site-status/server";
 const sessionRoutes = new Set([
   "/configuracoes", "/api/quiz/saved", "/api/practice", "/api/history",
   "/api/simulations", "/api/statistics", "/api/limits", "/questoes",
-  "/dashboard", "/cadastro/confirmado", "/login", "/nova-senha",
+  "/", "/dashboard", "/quiz", "/quiz/result", "/cadastro/confirmado", "/login", "/nova-senha",
 ]);
 const sessionSections = ["/api/account", "/api/auth", "/premium", "/api/premium", "/estatisticas", "/simulados", "/historico"];
 

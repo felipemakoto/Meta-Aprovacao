@@ -39,7 +39,7 @@ function loadQuiz() {
   return pending;
 }
 
-export default function Quiz({ preview }: { preview?: GuestQuiz }) {
+export default function Quiz({ preview, signedIn = false }: { preview?: GuestQuiz; signedIn?: boolean }) {
   const router = useRouter();
   const [screen, setScreen] = useState<Screen>(preview ? { kind: "ready", quiz: preview } : { kind: "loading" });
   const [retry, setRetry] = useState(0);
@@ -54,8 +54,8 @@ export default function Quiz({ preview }: { preview?: GuestQuiz }) {
   }, [preview, retry, router]);
   function restart() { if (preview) { window.location.reload(); return; } setScreen({ kind: "loading" }); setRetry((value) => value + 1); }
   return (
-    <StudyShell active="questions" preview={!!preview} focus homeHref="/" exit={
-      <Link href="/login">Entrar</Link>
+    <StudyShell active="questions" preview={!!preview} focus homeHref={signedIn ? "/dashboard" : "/"} exit={
+      signedIn ? <Link href="/dashboard">Meus estudos</Link> : <Link href="/login">Entrar</Link>
     }><div className={styles.page}>
 
       <main>
@@ -65,10 +65,10 @@ export default function Quiz({ preview }: { preview?: GuestQuiz }) {
             <h1>{screen.reason === "expired" ? "O tempo desta tentativa terminou." : screen.reason === "unavailable" ? "O teste está em preparação." : screen.reason === "limited" ? "Vamos fazer uma pausa." : "Não foi possível carregar o teste."}</h1>
             <p>{screen.reason === "expired" ? "Inicie outra tentativa para continuar." : screen.reason === "unavailable" ? "As questões ainda estão em revisão. Volte em breve." : screen.reason === "limited" ? "Muitos testes foram iniciados nesta rede. Aguarde dez minutos antes de tentar novamente." : "Confira sua conexão e tente novamente."}</p>
             {screen.reason !== "unavailable" && <button className={styles.continue} onClick={restart}>{screen.reason === "expired" ? "Iniciar outra tentativa" : "Tentar novamente"}</button>}
-            <Link className={styles.returnLink} href="/">Voltar ao início</Link>
+            <Link className={styles.returnLink} href={signedIn ? "/dashboard" : "/"}>{signedIn ? "Voltar a Meus estudos" : "Voltar ao início"}</Link>
           </section>
         )}
-        {screen.kind === "ready" && <><p className={`${styles.stepLabel} ${styles.quizLabel}`}>Aquecimento · 10 questões</p><QuizSession key={screen.quiz.id} quiz={screen.quiz} preview={!!preview} onExpire={() => setScreen({ kind: "error", reason: "expired" })} /></>}
+        {screen.kind === "ready" && <><p className={`${styles.stepLabel} ${styles.quizLabel}`}>Aquecimento · 10 questões</p><QuizSession key={screen.quiz.id} quiz={screen.quiz} preview={!!preview} signedIn={signedIn} onExpire={() => setScreen({ kind: "error", reason: "expired" })} /></>}
       </main>
       {preview && <p className={styles.previewNotice}>Prévia local de interface. Sem envio de respostas.</p>}
       <noscript><p className={styles.message}>Ative o JavaScript para responder ao quiz.</p></noscript>
@@ -76,7 +76,7 @@ export default function Quiz({ preview }: { preview?: GuestQuiz }) {
   );
 }
 
-export function QuizSession({ quiz, preview, onExpire, onFinish, simulation = false }: { quiz: GuestQuiz; preview: boolean; onExpire: () => void; onFinish?: (answers:Answers)=>Promise<()=>void>; simulation?:boolean }) {
+export function QuizSession({ quiz, preview, onExpire, onFinish, simulation = false, signedIn = false }: { quiz: GuestQuiz; preview: boolean; onExpire: () => void; onFinish?: (answers:Answers)=>Promise<()=>void>; simulation?:boolean; signedIn?:boolean }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [choices, setChoices] = useState<Record<string, string>>({});
@@ -150,7 +150,7 @@ export function QuizSession({ quiz, preview, onExpire, onFinish, simulation = fa
       <h1 ref={heading} tabIndex={-1}>Não foi possível carregar o resultado.</h1>
       <p>Suas respostas foram mantidas. Tente novamente.</p>
       <button className={styles.continue} onClick={() => void submit()}>Tentar novamente</button>
-      <Link className={styles.returnLink} href="/">Voltar ao início</Link>
+      <Link className={styles.returnLink} href={simulation ? "/simulados" : signedIn ? "/dashboard" : "/"}>{simulation ? "Voltar aos simulados" : signedIn ? "Voltar a Meus estudos" : "Voltar ao início"}</Link>
     </section>
   );
   if(confirm)return <section className={styles.message}>

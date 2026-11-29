@@ -5,15 +5,21 @@ import type { DashboardSummary } from "@/lib/quiz/dashboard-contract";
 import StudyShell, { StudyIcon } from "../study-shell";
 import styles from "./dashboard.module.css";
 
-export default function Dashboard({ summary, preview = false, activity = null }: { summary: DashboardSummary | null; preview?: boolean; activity?: { answered: number; correct: number; simulations: number } | null }) {
+export default function Dashboard({ summary, preview = false, activity = null, recommendation }: { summary: DashboardSummary | null; preview?: boolean; activity?: { answered: number; correct: number; simulations: number } | null; recommendation?: { href: string; text: string; action: string } }) {
   const latest = summary?.latest;
   const resultPath = preview ? "/quiz/result/preview" : "/quiz/result/saved";
   const route = (path: string) => path + (preview ? "/preview" : "");
   const date = latest ? new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(new Date(latest.completedAt)) : "";
-  return <StudyShell active="dashboard" preview={preview}>
+  const next = recommendation ?? (latest ? { href: resultPath + "?review=all", text: "Confira as explicações do seu diagnóstico.", action: "Revisar diagnóstico" } :
+    { href: route("/quiz"), text: "Responda a 10 questões para descobrir por onde começar.", action: "Começar diagnóstico" });
+  return <StudyShell active="dashboard" preview={preview} homeHref={preview ? "/dashboard/preview" : "/dashboard"} hideAccount>
     <main className={styles.page}>
       <h1 className={styles.title}>Seus estudos</h1>
       <p className={styles.intro}>Questões, simulados e respostas para revisar.</p>
+      {summary && <section className={`${styles.card} ${styles.nextStudy}`} aria-labelledby="next-study-title">
+        <div><h2 id="next-study-title" className={styles.cardTitle}>Seu próximo treino</h2><p className={styles.message}>{next.text}</p></div>
+        <Link className={styles.primary} href={next.href}>{next.action}</Link>
+      </section>}
       {!preview&&<StudyGoals/>}
       {!preview&&<p><Link className={styles.textLink} href="/premium/estudos">Abrir plano, revisões e recursos Premium</Link></p>}
       {summary === null ? <section className={styles.card} aria-labelledby="dashboard-error">
