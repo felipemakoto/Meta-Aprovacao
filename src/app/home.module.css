@@ -107,7 +107,7 @@
 @media (max-width: 719px) {
   .heroInner, .practice, .method, .signupInner { width: calc(100% - 40px); }
   .headerInner { width: calc(100% - 32px); min-height: 68px; padding: 10px 16px; gap: 12px; }
-  .brand { gap: 8px; }
+  .brand { gap: 10px; }
   .brand img { width: 32px; height: 32px; }
   .brandName { font-size: 17px; }
 
@@ -178,7 +178,7 @@
 .plans .featured { border:2px solid var(--home-green); background:var(--home-sage); }
 .plans ul { padding-inline-start:20px; list-style:disc; margin:16px 0; line-height:1.7; }
 .landingSection a:not(.primaryButton) { text-decoration:underline; text-underline-offset:3px; }
-@media(max-width:400px){.headerInner {gap:6px}.headerInner .brand {gap:4px}.quickNav {gap:7px;font-size:14px}}
+@media(max-width:400px){.headerInner {gap:6px}.headerInner .brand {gap:6px}.quickNav {gap:7px;font-size:14px}}
 .heroCopy > .primaryButton { margin-block-start: clamp(24px, 3vw, 38px); }
 @media (max-width: 479px) {
   .headerInner { flex-wrap: wrap; border-radius: 22px; gap: 8px 12px; padding: 10px 14px; }
