@@ -105,6 +105,7 @@
   .methodInner { gap: 32px; }
 }
 @media (max-width: 719px) {
+  .brandName { font-size: clamp(28px, 8.5vw, 36px); }
   .heroInner, .practice, .method, .signupInner { width: calc(100% - 40px); }
   .headerInner { width: calc(100% - 32px); min-height: 68px; padding: 10px 16px; gap: 12px; }
   .brand { gap: 8px; }
