@@ -19,7 +19,10 @@ function loadTsx(relative,dependencies={}) {
  mod._compile(ts.transpileModule(readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,filename);
  return mod.exports.default;
 }
-const AccountPanel=loadTsx('../src/app/login/account-profile.tsx',{'@/lib/account/contract':{parseAccountCommand,parseAccountProfile}});
+const AccountPanel=loadTsx('../src/app/login/account-profile.tsx',{
+ '@/lib/account/contract':{parseAccountCommand,parseAccountProfile},
+ 'next/navigation':{useRouter:()=>({refresh(){}})},
+});
 const LoginForm=loadTsx('../src/app/login/login-form.tsx',{'@/lib/account/settings-device':{clearPreferences:()=>{}},'../google-auth-button':{__esModule:true,default:()=>null}});
 const verified={id:'verified-owner',email_confirmed_at:'2026-10-01T12:00:00Z'};
 function loadPage(user, failure=false) {
@@ -50,8 +53,8 @@ test('falha de autenticação mantém recuperação da tela',async()=>{
  assert.match(html,/Tentar novamente/);
  assert.doesNotMatch(html,/private-auth-error/);
 });
-test('editor compartilhado oferece mudança de nome e foto',()=>{
+test('editor compartilhado oferece mudança de nome, foto e e-mail',()=>{
  const html=renderToStaticMarkup(createElement(AccountPanel,{email:'aluno@example.test',profile:{nickname:'Marina Santos',avatarVersion:null,theme:'light',reduceMotion:false},onProfileChange:()=>{}}));
- for(const text of ['Marina Santos','Editar perfil','Alterar foto','Nome de exibição'])assert.ok(html.includes(text));
+ for(const text of ['Marina Santos','Editar perfil','Alterar foto','Nome de exibição','Novo e-mail','Enviar confirmação'])assert.ok(html.includes(text));
  assert.doesNotMatch(html,/Minha conta/);
 });
