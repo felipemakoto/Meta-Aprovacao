@@ -61,7 +61,13 @@ export function createCorrectionHandlers(deps: Dependencies, settings: { secure:
       answers = parseAnswers(JSON.parse(Buffer.concat(chunks).toString("utf8")));
     } catch { return json({ error: "invalid_answers" }, 400); }
     finally { clearTimeout(timer); void reader.cancel().catch(() => {}); try { reader.releaseLock(); } catch {} }
-    try { return json(toQuizResult(await deps.submit(value, answers)), 200); }
+    try {
+      const response = json(toQuizResult(await deps.submit(value, answers)), 200);
+      response.cookies.set(settings.secure ? "__Host-guest_quiz" : "guest_quiz", value, {
+        httpOnly: true, secure: settings.secure, sameSite: "strict", path: "/", maxAge: 7 * 86400,
+      });
+      return response;
+    }
     catch (error) { return failure(error); }
   }
   return { GET, POST };

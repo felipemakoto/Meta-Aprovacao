@@ -14,9 +14,54 @@
 .fields { border: 0; padding: 0; margin: 0; min-width: 0; }
 .field { margin-bottom: 23px; }
 .field label { display: block; font-size: 15px; margin-bottom: 8px; }
-.field input { width: 100%; min-width: 0; height: 52px; padding: 12px 14px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--control-surface); color: var(--foreground); font: inherit; font-size: 16px; }
+.field :is(input, select) { width: 100%; min-width: 0; height: 52px; padding: 12px 14px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--control-surface); color: var(--foreground); font: inherit; font-size: 16px; }
 .field input::placeholder { color: var(--home-muted, #69766f); opacity: 1; }
 .field input[aria-invalid="true"] { border-color: #a33a28; }
+.setupGroup { border: 0; padding: 0; margin: 0; min-width: 0; }
+.setupGroup + .setupGroup { margin-top: 24px; }
+.setupGroup legend { margin-bottom: 10px; padding: 0; font-weight: 650; line-height: 1.4; }
+.examChoices { display: grid; gap: 7px; }
+.timeChoices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.examChoice, .timeChoice {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--home-line, var(--control-border));
+  background: var(--control-surface);
+  cursor: pointer;
+}
+.examChoice { gap: 8px; min-height: 58px; padding: 8px 12px; border-radius: 10px; }
+.examChoice strong, .examChoice small { display: block; }
+.examChoice small { color: var(--color-text-secondary); line-height: 1.35; }
+.choiceMark { display: grid; flex: 0 0 19px; place-items: center; height: 19px; border: 1px solid var(--control-border); border-radius: 50%; }
+.choiceMark svg { visibility: hidden; }
+.examChoice:has(:checked) .choiceMark { background: var(--home-green, var(--color-action)); border-color: transparent; color: white; }
+.examChoice:has(:checked) .choiceMark svg { visibility: visible; }
+.timeChoice { flex-direction: column; justify-content: center; min-height: 55px; padding: 6px 2px; border-radius: 20px; font-size: 12px; line-height: 1.2; }
+.timeValue { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.examChoice:has(:checked) {
+  border-color: var(--home-accent, var(--color-action));
+  background: var(--home-sage, var(--control-hover));
+  box-shadow: inset 0 0 0 1px var(--home-accent, var(--color-action));
+}
+.timeChoice:has(:checked) {
+  border-color: var(--home-green, var(--color-action));
+  background: var(--home-green, var(--color-action));
+  color: white;
+}
+:is(.examChoice, .timeChoice):hover { border-color: var(--home-accent, var(--color-action)); }
+:is(.examChoice, .timeChoice):has(:focus-visible) { outline: 2px solid var(--home-accent, var(--color-action)); outline-offset: 2px; }
+:is(.examChoice, .timeChoice):has(:disabled) { cursor: not-allowed; }
+.setupGroup input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
 .password { position: relative; }
 .password input { padding-right: 56px; }
 .password button { position: absolute; right: 2px; top: 2px; display: grid; place-items: center; width: 48px; height: 48px; background: var(--control-hover); border: none; border-left: 1px solid #c5d2c7; border-radius: 0 8px 8px 0; cursor: pointer; }

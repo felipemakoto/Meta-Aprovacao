@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import StudyShell from "@/app/study-shell";
@@ -42,7 +42,7 @@ function AreaIcon({name}:{name:StudyArea}){
     {name==="library"&&<><path d="M12 5C8 3 5 3 2 4v16c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-6-1-10 1ZM12 5v16"/></>}
   </svg>;
 }
-export default function Workspace({initial,area,collection="errors",sessionId,hasExplicitArea=false}:{initial:WorkspaceData;area:StudyArea;collection?:ReviewCollection;sessionId?:string;hasExplicitArea?:boolean}){
+export default function Workspace({initial,area,collection="errors",sessionId,hasExplicitArea=false,activation}:{initial:WorkspaceData;area:StudyArea;collection?:ReviewCollection;sessionId?:string;hasExplicitArea?:boolean;activation?:ReactNode}){
  const [data,setData]=useState(initial),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState(false),[reminders,setReminders]=useState(false),[mobileOpen,setMobileOpen]=useState(hasExplicitArea);
  const [reminderPreferences,setReminderPreferences]=useState(devicePreferences());
  useEffect(()=>{const update=()=>{setReminderPreferences(devicePreferences());if("Notification" in window&&Notification.permission==="granted")setReminders(true);};update();window.addEventListener(preferenceEvent,update);return()=>window.removeEventListener(preferenceEvent,update);},[]);
@@ -82,6 +82,7 @@ export default function Workspace({initial,area,collection="errors",sessionId,ha
  const today=localStudyDate(new Date(data.asOf)),todaySessions=data.sessions.filter(s=>s.study_date===today),weekStart=new Date(today+"T12:00:00Z");weekStart.setUTCDate(weekStart.getUTCDate()-((weekStart.getUTCDay()+6)%7));
  const week=weekStart.toISOString().slice(0,10),weekEnd=new Date(weekStart.getTime()+7*86400000).toISOString().slice(0,10),weekSessions=data.sessions.filter(s=>s.study_date>=week&&s.study_date<weekEnd);
  return <StudyShell active="premium"><main className={styles.page} data-mobile-view={mobileOpen?"detail":"list"}>
+  {activation}
   {mobileOpen&&<button type="button" className={styles.mobileBack} onClick={()=>setMobileOpen(false)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Recursos Premium</button>}
   <header className={`${styles.heading} ${styles.workspaceHeading}`}><div><p className={styles.kicker}>Seu espaço Premium</p><h1>{mobileOpen?studyAreas[area]:"Recursos Premium"}</h1></div><Link className={styles.planLink} href="/premium">Meu plano</Link></header>
   <nav className={styles.mobileResourceList} aria-label="Recursos Premium">{Object.entries(studyAreas).map(([key,label])=>{const k=key as StudyArea;return <Link key={key} href={`/premium/estudos?area=${key}`} className={styles.mobileResourceItem} onClick={()=>setMobileOpen(true)}><span className={styles.mobileResourceIcon}><AreaIcon name={k}/></span><span className={styles.mobileResourceText}><strong>{label}</strong><span>{areaDescriptions[k]}</span></span><span className={styles.mobileResourceChevron} aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></Link>;})}</nav>

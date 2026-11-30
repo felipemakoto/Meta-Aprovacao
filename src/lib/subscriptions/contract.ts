@@ -1,4 +1,5 @@
 export type SubscriptionAccess = { hasPremium: boolean; accessUntil: string | null };
+export const premiumMonthlyTotal = 23.98;
 export function parseSubscriptionAccess(value: unknown): SubscriptionAccess {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("invalid_subscription_access");
   const r = value as Record<string, unknown>;

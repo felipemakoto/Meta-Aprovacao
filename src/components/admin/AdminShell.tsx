@@ -16,6 +16,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Visão geral", requiredAction: "dashboard:view" },
+  { href: "/admin/retencao", label: "Retenção e conversão", requiredAction: "dashboard:view" },
   { href: "/admin/usuarios", label: "Usuários", requiredAction: "users:view" },
   { href: "/admin/assinaturas", label: "Assinaturas", requiredAction: "subscriptions:view" },
   { href: "/admin/admins", label: "Administradores", requiredAction: "admins:view" },
@@ -123,6 +124,7 @@ export function AdminShell({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 onClick={() => setMobileOpen(false)}
                 className={`min-h-[44px] flex items-center px-3.5 rounded-xl text-sm md:text-base font-medium transition-colors ${
                   active

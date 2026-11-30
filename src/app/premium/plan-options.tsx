@@ -27,7 +27,7 @@ export default function PlanOptions({offer,active=false,preview=false,onboarding
         <li>Calendário de provas e inscrições</li>
         <li>Biblioteca de provas anteriores e gabaritos</li>
       </ul>
-      {active?<Link className={styles.primary} href="/premium/estudos">Abrir meus recursos Premium<Image src="/icons/arrow-right.svg" width={21} height={21} alt=""/></Link>:checkoutEnabled&&!preview?<Link className={styles.primary} href="/premium">Assinar Premium</Link>:<button className={styles.secondary} disabled aria-describedby="premium-coming">{preview?"Contratação indisponível na prévia":"Premium em breve"}</button>}
+      {active?<Link className={styles.primary} href="/premium/estudos">Abrir meus recursos Premium<Image src="/icons/arrow-right.svg" width={21} height={21} alt=""/></Link>:checkoutEnabled&&!preview?<Link className={styles.primary} href={onboarding ? "/premium?origem=cadastro" : "/premium"}>Assinar Premium</Link>:<button className={styles.secondary} disabled aria-describedby="premium-coming">{preview?"Contratação indisponível na prévia":"Premium em breve"}</button>}
       {!active&&<p className={styles.note} id="premium-coming">{checkoutEnabled&&!preview?"Assinatura mensal. Cancele quando quiser.":preview?"Prévia ilustrativa. Nenhuma cobrança é criada.":"Assinatura mensal. Contratação ainda indisponível."}</p>}
     </section>
   </div>;

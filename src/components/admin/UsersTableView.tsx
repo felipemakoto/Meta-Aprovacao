@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceMenu } from "@/components/choice-menu";
 import { ArrowUpDown, Download, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -208,11 +209,11 @@ export function UsersTableView() {
               )}
             </button>
 
-            <select
+            <ChoiceMenu
               aria-label="Ordenar usuários"
               value={`${sortBy}:${sortDir}`}
-              onChange={(e) => {
-                const [col, dir] = e.target.value.split(":") as [typeof sortBy, typeof sortDir];
+              onValueChange={nextValue => {
+                const [col, dir] = nextValue.split(":") as [typeof sortBy, typeof sortDir];
                 setSortBy(col);
                 setSortDir(dir);
                 setPage(1);
@@ -224,18 +225,18 @@ export function UsersTableView() {
               <option value="ultimaAtividadeEm:desc">Atividade recente</option>
               <option value="nome:asc">Nome (A–Z)</option>
               <option value="plano:asc">Plano</option>
-            </select>
+            </ChoiceMenu>
           </div>
 
           <div className={`${filtersOpen ? "block" : "hidden"} md:block`}>
             <label htmlFor="u-plan" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
               Plano
             </label>
-            <select
+            <ChoiceMenu
               id="u-plan"
               value={plan}
-              onChange={(e) => {
-                setPlan(e.target.value);
+              onValueChange={nextValue => {
+                setPlan(nextValue);
                 setPage(1);
               }}
               className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm md:text-base"
@@ -243,18 +244,18 @@ export function UsersTableView() {
               <option value="all">Todos os planos</option>
               <option value="premium">Premium</option>
               <option value="gratis">Grátis</option>
-            </select>
+            </ChoiceMenu>
           </div>
 
           <div className={`${filtersOpen ? "block" : "hidden"} md:block`}>
             <label htmlFor="u-status" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
               Status
             </label>
-            <select
+            <ChoiceMenu
               id="u-status"
               value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
+              onValueChange={nextValue => {
+                setStatus(nextValue);
                 setPage(1);
               }}
               className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm md:text-base"
@@ -263,7 +264,7 @@ export function UsersTableView() {
               <option value="ativo">Ativo</option>
               <option value="suspenso">Suspenso</option>
               <option value="excluido">Excluído (LGPD)</option>
-            </select>
+            </ChoiceMenu>
           </div>
 
           <div className={`${filtersOpen ? "block" : "hidden"} md:block`}>

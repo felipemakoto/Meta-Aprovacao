@@ -1,4 +1,5 @@
 "use client";
+import { ChoiceMenu } from "@/components/choice-menu";
 import StudyShell from "../study-shell";
 import { useEffect,useRef,useState } from "react";
 import Link from "next/link";
@@ -13,8 +14,8 @@ import {devicePreferences,preferenceEvent} from "@/lib/account/settings-device";
 const initial:Filters={subject:"matematica",topic:"",difficulty:"all",exam:"all"};
 const sample:PracticeQuestion={id:"00000000-0000-4000-8000-000000000019",questionId:"00000000-0000-4000-8000-000000000001",expiresAt:"2030-01-01T00:00:00Z",subject:"matematica",topic:"Porcentagem",statement:"Uma mochila custa R$ 80,00. Com 15% de desconto, qual é o preço final?",options:["R$ 12,00","R$ 68,00","R$ 65,00","R$ 72,00","R$ 92,00"]};
 const messages:Record<string,string>={login_required:"Entre na sua conta para continuar.",attempt_unavailable:"O prazo desta questão terminou. Aplique os filtros para começar outra.",already_answered:"Esta questão já foi respondida. Continue com uma nova questão.",rate_limited:"Muitas solicitações. Aguarde um minuto antes de tentar novamente.",daily_practice_limit:"Você usou as 10 questões de hoje. Novas questões ficam disponíveis à meia-noite de São Paulo. Você ainda pode conferir a questão aberta e revisar seu histórico."};
-export default function Practice({preview=false,unavailable=false,limitReached=false}:{preview?:boolean;unavailable?:boolean;limitReached?:boolean}){
-  const [filters,setFilters]=useState<Filters>(preview?{...initial,topic:"Porcentagem"}:initial);
+export default function Practice({preview=false,unavailable=false,limitReached=false,suggested}:{preview?:boolean;unavailable?:boolean;limitReached?:boolean;suggested?:Filters}){
+  const [filters,setFilters]=useState<Filters>(suggested??(preview?{...initial,topic:"Porcentagem"}:initial));
   const [topics,setTopics]=useState<string[]>(preview?["Porcentagem"]:[]);
   const [topicsError,setTopicsError]=useState(false);
   const [question,setQuestion]=useState<PracticeQuestion|null>(preview?sample:null);
@@ -29,7 +30,14 @@ export default function Practice({preview=false,unavailable=false,limitReached=f
   const [restoreError,setRestoreError]=useState(false);
   const [restoreRetry,setRestoreRetry]=useState(0);
   const quota=useDailyLimits(preview,unavailable);
-  const preferenceApplied=useRef(false);
+  const preferenceApplied=useRef(!!suggested);
+  const filtersForm = useRef<HTMLFormElement>(null);
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!suggested || autoStarted.current || restoring || restoreError || question) return;
+    autoStarted.current = true;
+    filtersForm.current?.requestSubmit();
+  }, [suggested, restoring, restoreError, question]);
   const [explanations,setExplanations]=useState("expanded");
   useEffect(()=>{const update=()=>{const p=devicePreferences();if(preview||!p)return;setExplanations(p.explanations);if(!preferenceApplied.current&&!question&&!loaded&&!restoring){setFilters(f=>({...f,exam:p.institution==="both"?"all":p.institution,difficulty:p.difficulty,subject:p.priorities[0]??f.subject}));preferenceApplied.current=true;}};update();window.addEventListener(preferenceEvent,update);return()=>window.removeEventListener(preferenceEvent,update);},[preview,question,loaded,restoring]);
   const pending=useRef<{requestId:string;previous:string|null}|null>(null);
@@ -77,14 +85,14 @@ export default function Practice({preview=false,unavailable=false,limitReached=f
       <p className={styles.notice}>{preview?`${limitReached?0:10} de 10 novas questões disponíveis hoje. Renova à meia-noite de São Paulo.`:quota.limits?dailyLimitMessage(quota.limits,"practice"):quota.failed?"Não foi possível consultar seu saldo. Tente buscar uma questão para verificar a disponibilidade.":"Consultando o saldo de hoje…"}</p>
       {restoring&&<p className={styles.notice} role="status">Verificando sua questão em andamento…</p>}
       {restoreError&&<div role="status"><p className={styles.notice}>Não foi possível retomar sua questão. Tente novamente antes de iniciar outra.</p><button className={styles.apply} onClick={()=>{setRestoring(true);setRestoreError(false);setRestoreRetry(n=>n+1);}}>Tentar retomar</button></div>}
-      <form onSubmit={e=>{e.preventDefault();void run("next");}}><fieldset className={styles.filters} disabled={busy||unavailable||restoring||restoreError}>
-        <div className={styles.field}><label htmlFor="subject">Matéria</label><select id="subject" value={filters.subject} onChange={e=>change("subject",e.target.value)}>{Object.entries(subjects).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></div>
-        <div className={styles.field}><label htmlFor="topic">Assunto</label><select id="topic" value={filters.topic} onChange={e=>change("topic",e.target.value)}><option value="">Todos</option>{topics.map(t=><option key={t}>{t}</option>)}</select></div>
+      <form ref={filtersForm} onSubmit={e=>{e.preventDefault();void run("next");}}><fieldset className={styles.filters} disabled={busy||unavailable||restoring||restoreError}>
+        <div className={styles.field}><label htmlFor="subject">Matéria</label><ChoiceMenu id="subject" value={filters.subject} onValueChange={nextValue => change("subject",nextValue)}>{Object.entries(subjects).map(([v,label])=><option key={v} value={v}>{label}</option>)}</ChoiceMenu></div>
+        <div className={styles.field}><label htmlFor="topic">Assunto</label><ChoiceMenu id="topic" value={filters.topic} onValueChange={nextValue => change("topic",nextValue)}><option value="">Todos</option>{filters.topic && !topics.includes(filters.topic) && <option>{filters.topic}</option>}{topics.map(t=><option key={t}>{t}</option>)}</ChoiceMenu></div>
         <details className={styles.advanced}>
           <summary>Mais filtros{(filters.difficulty!=="all"||filters.exam!=="all")?" · ativos":""}</summary>
           <div className={styles.advancedGrid}>
-            <div className={styles.field}><label htmlFor="difficulty">Dificuldade</label><select id="difficulty" value={filters.difficulty} onChange={e=>change("difficulty",e.target.value)}>{[["all","Todas"],["easy","Fácil"],["medium","Média"],["hard","Difícil"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
-            <div className={styles.field}><label htmlFor="exam">Prova</label><select id="exam" value={filters.exam} onChange={e=>change("exam",e.target.value)}>{[["all","ETEC e IF"],["etec","ETEC"],["if","IF"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
+            <div className={styles.field}><label htmlFor="difficulty">Dificuldade</label><ChoiceMenu id="difficulty" value={filters.difficulty} onValueChange={nextValue => change("difficulty",nextValue)}>{[["all","Todas"],["easy","Fácil"],["medium","Média"],["hard","Difícil"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</ChoiceMenu></div>
+            <div className={styles.field}><label htmlFor="exam">Prova</label><ChoiceMenu id="exam" value={filters.exam} onValueChange={nextValue => change("exam",nextValue)}>{[["all","ETEC e IF"],["etec","ETEC"],["if","IF"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</ChoiceMenu></div>
           </div>
         </details>
         <button className={styles.apply} type="submit">{busy?"Aguarde…":"Buscar questão"}</button>

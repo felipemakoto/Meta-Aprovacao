@@ -1,16 +1,24 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { getVerifiedUser } from "@/lib/auth/user";
 import { readSubscriptionPricing } from "@/lib/data/subscriptions";
 import { loadPremium, premiumOffer } from "@/lib/subscriptions/contract";
 import Premium from "./premium";
 import {directCheckoutEnabled} from "@/lib/subscriptions/direct-config";
+import { offerSource } from "@/lib/subscriptions/offer-source";
+import RecentPremiumActivation from "./recent-premium-activation";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Premium | Meta Aprovação", robots: { index: false, follow: false } };
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ origem?: string | string[]; recurso?: string | string[] }> }) {
+  const user = getVerifiedUser();
   const state = await loadPremium({
-    user: async () => { const user = await getVerifiedUser(); return user?.email_confirmed_at ? user.id : null; },
+    user: async () => { const verified = await user; return verified?.email_confirmed_at ? verified.id : null; },
     read: readSubscriptionPricing,
   });
   if (state.kind === "login") redirect("/login");
-  return <Premium state={state} offer={premiumOffer(new Date(), state.kind === "ready" ? state.access.hasPaidBefore : true)} integrated={directCheckoutEnabled()}/>;
+  const { origem, recurso } = await searchParams;
+  const source = offerSource(origem);
+  const activeUser = state.kind === "ready" && state.access.hasPremium ? await user : null;
+  return <Premium state={state} offer={premiumOffer(new Date(), state.kind === "ready" ? state.access.hasPaidBefore : true)} integrated={directCheckoutEnabled()} source={source} resource={recurso}
+    activation={activeUser && <Suspense fallback={null}><RecentPremiumActivation userId={activeUser.id} /></Suspense>} />;
 }

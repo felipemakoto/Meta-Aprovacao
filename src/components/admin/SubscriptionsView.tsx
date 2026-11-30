@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceMenu } from "@/components/choice-menu";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -119,11 +120,11 @@ export function SubscriptionsView() {
           <label htmlFor="s-status" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
             Status
           </label>
-          <select
+          <ChoiceMenu
             id="s-status"
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
+            onValueChange={nextValue => {
+              setStatus(nextValue);
               setPage(1);
             }}
             className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm md:text-base"
@@ -133,18 +134,18 @@ export function SubscriptionsView() {
             <option value="cancelada">Cancelada</option>
             <option value="expirada">Expirada</option>
             <option value="em_atraso">Em atraso</option>
-          </select>
+          </ChoiceMenu>
         </div>
 
         <div>
           <label htmlFor="s-origin" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
             Origem
           </label>
-          <select
+          <ChoiceMenu
             id="s-origin"
             value={origin}
-            onChange={(e) => {
-              setOrigin(e.target.value);
+            onValueChange={nextValue => {
+              setOrigin(nextValue);
               setPage(1);
             }}
             className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm md:text-base"
@@ -152,7 +153,7 @@ export function SubscriptionsView() {
             <option value="all">Todas</option>
             <option value="cakto">Cakto</option>
             <option value="manual">Manual</option>
-          </select>
+          </ChoiceMenu>
         </div>
 
         <div>

@@ -10,7 +10,7 @@ export default function NotFound() {
         <p className={styles.intro}>O endereço pode estar incorreto ou a página ter mudado.</p>
         <nav className={styles.actions} aria-label="Continuar no site">
           <Link href="/" className={styles.primary}>Voltar ao início</Link>
-          <Link href="/dashboard" className={styles.secondary}>Ir para meus estudos</Link>
+          <Link href="/dashboard" className={styles.secondary}>Ir para Estudos</Link>
         </nav>
       </section>
     </main></StudyShell>

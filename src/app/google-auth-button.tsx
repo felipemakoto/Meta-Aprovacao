@@ -6,8 +6,9 @@ import {legalDocuments} from "@/lib/auth/legal-documents";
 import {getSupabaseConfig} from "@/lib/supabase/config";
 import styles from "./google-auth.module.css";
 import formStyles from "./cadastro/signup.module.css";
+import { trainingLoginHref, type TrainingOrigin } from "@/lib/quiz/training-link";
 
-export default function GoogleAuthButton({disabled = false, onPending}: {disabled?: boolean; onPending?: (pending: boolean) => void}) {
+export default function GoogleAuthButton({disabled = false, onPending, resumeStudy = false, trainingOrigin = null}: {disabled?: boolean; onPending?: (pending: boolean) => void; resumeStudy?: boolean; trainingOrigin?: TrainingOrigin | null}) {
   const [available, setAvailable] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [pending, setPending] = useState(false);
@@ -45,10 +46,14 @@ export default function GoogleAuthButton({disabled = false, onPending}: {disable
       const body = await response.json();
       if (attempt.current !== id || abort.signal.aborted) return;
       // Full navigation discards anonymous content cached before authentication.
-      if (response.status === 409 && body.error === "already_authenticated") {window.location.replace(new URL("/login", window.location.origin).href); return;}
+      if (response.status === 409 && body.error === "already_authenticated") {window.location.replace(new URL(resumeStudy ? trainingLoginHref(trainingOrigin) : "/login", window.location.origin).href); return;}
       if (!response.ok || typeof body.url !== "string") throw Error();
       const url = new URL(body.url);
       if (url.origin !== getSupabaseConfig().url || url.protocol !== "https:" || url.pathname !== "/auth/v1/authorize") throw Error();
+      try {
+        if (resumeStudy) sessionStorage.setItem("meta:resume-study", JSON.stringify({ issuedAt: Date.now(), origin: trainingOrigin }));
+        else sessionStorage.removeItem("meta:resume-study");
+      } catch { /* Authentication still works without tab storage. */ }
       window.location.assign(url.href);
     } catch {
       if (attempt.current === id && !abort.signal.aborted) {

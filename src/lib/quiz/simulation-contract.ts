@@ -2,7 +2,7 @@ import { toPublicQuiz, type GuestQuiz } from "./contract.ts";
 import { toQuizResult, type QuizResult, type Answers } from "./result-contract.ts";
 import { isHistoryId } from "./history-contract.ts";
 export type Simulation = { id:string; title:string; count:number; subject:string|null };
-export type SimulationResult = QuizResult & { title:string; durationSeconds:number;timed?:true };
+export type SimulationResult = QuizResult & { title:string; durationSeconds:number;timed?:true;firstSimOffer?:true };
 export type PremiumExamInfo={mode:"realistic"|"custom";institution:string;durationMinutes:number;reusedQuestions:number;sourceUrl:string;verifiedOn:string;notes:string;draft:Record<string,string>;marked:string[];revision:number};
 export type SimulationState = { quiz:GuestQuiz & {title:string;premium?:PremiumExamInfo} } | {result:SimulationResult};
 const subjects=["matematica","portugues","ciencias","historia","geografia"];
@@ -18,7 +18,7 @@ export function parseSimulationResult(v:unknown):SimulationResult{
  const r=obj(v);if(!isHistoryId(r.id)||!Number.isSafeInteger(r.durationSeconds)||Number(r.durationSeconds)<0||Number(r.durationSeconds)>86400)throw new Error("invalid_simulation");
  const result=toQuizResult(v,count(r.total),r.timed===true);
  if(result.questions.some(q=>!isHistoryId(q.id)||!subjects.includes(q.subject)))throw new Error("invalid_simulation");
- return {...result,title:title(r.title),durationSeconds:Number(r.durationSeconds),...(r.timed===true?{timed:true as const}:{})};
+ return {...result,title:title(r.title),durationSeconds:Number(r.durationSeconds),...(r.timed===true?{timed:true as const}:{}),...(r.firstSimOffer===true?{firstSimOffer:true as const}:{})};
 }
 export function parseSimulationState(v:unknown):SimulationState{
  const r=obj(v);if(r.result)return {result:parseSimulationResult(r.result)};

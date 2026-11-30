@@ -1,8 +1,28 @@
 "use client";
 import {useEffect,useRef} from "react";
 import {trackCheckout} from "./checkout-events";
+import { analyticsChoiceKey, parseAnalyticsChoice } from "@/lib/analytics";
+import type { OfferSource } from "@/lib/subscriptions/offer-source";
 
-export default function CheckoutObserver() {
+export default function CheckoutObserver({ source = null }: { source?: OfferSource | null } = {}) {
+  useEffect(() => {
+    if (!source) return;
+    function record() {
+      try {
+        if (parseAnalyticsChoice(localStorage.getItem(analyticsChoiceKey)) !== "accepted") return;
+        void fetch("/api/premium/offer-view", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source }),
+          keepalive: true,
+          credentials: "same-origin",
+        }).catch(() => {});
+      } catch { /* The offer remains available when analytics storage is blocked. */ }
+    }
+    record();
+    window.addEventListener("meta:analytics-consent", record);
+    return () => window.removeEventListener("meta:analytics-consent", record);
+  }, [source]);
   const viewed=useRef(false);
   useEffect(() => {
     if(!viewed.current){viewed.current=true;trackCheckout("checkout_view");}

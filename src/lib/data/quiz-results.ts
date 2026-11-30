@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { createAdminClient } from "../supabase/admin";
 import { toQuizResult, type Answers } from "../quiz/correction";
+import { studyFocus } from "../quiz/study-focus";
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 export async function submitGuestQuiz(token: string, answers: Answers) {
@@ -17,4 +18,13 @@ export async function readGuestQuizResult(token: string) {
   const { data, error } = await createAdminClient().rpc("read_guest_quiz_result", { p_token_hash: hash(token) });
   if (error) throw new Error("quiz_unavailable");
   return data ? toQuizResult(data) : null;
+}
+
+export async function readDiagnosticFocus(userId: string) {
+  const { data, error } = await createAdminClient().rpc("read_saved_quiz_result", { p_user_id: userId });
+  if (error) throw new Error("quiz_unavailable");
+  if (!data) return null;
+  const result = toQuizResult(data);
+  const focus = studyFocus(result).sort((a, b) => b.positions.length - a.positions.length)[0];
+  return focus ? { ...focus, completedAt: result.completedAt } : null;
 }

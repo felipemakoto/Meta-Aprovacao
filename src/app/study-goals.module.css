@@ -1,0 +1,10 @@
+.goals { margin-bottom: 24px; overflow-wrap: anywhere; }
+.heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.heading h2 { margin: 0; font-size: 21px; font-weight: 650; }
+.goals p { margin: 8px 0; color: var(--home-muted); }
+.goals strong { color: var(--home-ink); }
+.goals progress { display: block; appearance: none; width: min(100%, 360px); height: 9px; margin: 8px 0 12px; border: 0; border-radius: 99px; background: var(--home-sage); }
+.goals progress::-webkit-progress-bar { border-radius: 99px; background: var(--home-sage); }
+.goals progress::-webkit-progress-value { border-radius: 99px; background: var(--home-green); }
+.goals progress::-moz-progress-bar { border-radius: 99px; background: var(--home-green); }
+.goals a { display: inline-flex; align-items: center; min-height: 44px; color: var(--home-accent, var(--home-green)); text-decoration: underline; text-underline-offset: 4px; }

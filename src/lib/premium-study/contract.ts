@@ -46,13 +46,13 @@ export function parseStudyCommand(v:unknown):StudyCommand{
   if(!Array.isArray(p.weekdays)||!p.weekdays.length||p.weekdays.length>7)throw Error("invalid_input");
   const weekdays=p.weekdays.map(v=>integer(v,0,6));if(new Set(weekdays).size!==weekdays.length)throw Error("invalid_input");
   const reminder=integer(p.reminder,0,60);if(![0,5,15,30,60].includes(reminder))throw Error("invalid_input");
-  return {action,profile:{institution:institution(p.institution),examDate:dateOnly(p.examDate),weekdays,minutes:integer(p.minutes,15,240),startTime:time(p.startTime),dailyGoal:integer(p.dailyGoal,1,100),weeklyGoal:integer(p.weeklyGoal,1,700),reminder}};
+  return {action,profile:{institution:institution(p.institution),examDate:dateOnly(p.examDate),weekdays,minutes:integer(p.minutes,5,240),startTime:time(p.startTime),dailyGoal:integer(p.dailyGoal,1,100),weeklyGoal:integer(p.weeklyGoal,1,700),reminder}};
  }
  if(action==="save_session"){
   exact(b,["action","id","requestId","session"]);const s=object(b.session);exact(s,["title","date","time","minutes","subject","topic","kind","goal","reminder","completed","archived"]);
   const title=text(s.title,120).trim(),kind=text(s.kind),reminder=integer(s.reminder,0,60);
   if(!title||!["practice","review","flashcards","simulation","personal"].includes(kind)||![0,5,15,30,60].includes(reminder)||typeof s.completed!=="boolean"||typeof s.archived!=="boolean")throw Error("invalid_input");
-  return {action,id:b.id===null?null:id(),requestId:requestId(),session:{title,date:dateOnly(s.date),time:time(s.time),minutes:integer(s.minutes,10,360),subject:subject(s.subject,true),topic:text(s.topic),kind,goal:integer(s.goal,1,100),reminder,completed:s.completed,archived:s.archived}};
+  return {action,id:b.id===null?null:id(),requestId:requestId(),session:{title,date:dateOnly(s.date),time:time(s.time),minutes:integer(s.minutes,5,360),subject:subject(s.subject,true),topic:text(s.topic),kind,goal:integer(s.goal,1,100),reminder,completed:s.completed,archived:s.archived}};
  }
  if(action==="start_exam"){
   exact(b,["action","config","requestId"]);const c=object(b.config);exact(c,["mode","institution","subjects","topics","difficulty","count","minutes"]);

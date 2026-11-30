@@ -7,7 +7,7 @@ import styles from "../pwa/pwa.module.css";
 export default function DownloadPage(){
  const {standalone,os}=usePwa();
  if(standalone===null)return <div className={styles.page}><h1>Baixe a Meta Aprovação</h1><p>Identificando seu dispositivo…</p></div>;
- if(standalone)return <div className={`${styles.page} ${styles.alternative}`}><h1>Seu aplicativo já está aberto.</h1><p>Continue seus estudos ou consulte a versão em Configurações → Aplicativo.</p><Link href="/dashboard">Ir para meus estudos</Link><br/><Link href="/configuracoes?secao=app">Configurações do aplicativo</Link></div>;
+ if(standalone)return <div className={`${styles.page} ${styles.alternative}`}><h1>Seu aplicativo já está aberto.</h1><p>Continue seus estudos ou consulte a versão em Configurações → Aplicativo.</p><Link href="/dashboard">Ir para Estudos</Link><br/><Link href="/configuracoes?secao=app">Configurações do aplicativo</Link></div>;
  return <div className={styles.page}>
  <section className={styles.hero}><div className={styles.copy}><MetaMark/><h1>Seus estudos.<br/>A um toque.</h1><p>Baixe a Meta Aprovação direto do navegador. A mesma plataforma, com um lugar só dela no seu dispositivo.</p></div><div><h2 className="sr-only">Baixe a Meta Aprovação</h2><ApplicationPanel/></div></section>
  <section className={styles.benefits} aria-label="Vantagens do aplicativo"><div><h2>Abra e comece.</h2><p>Um ícone na tela inicial para voltar aos estudos com facilidade.</p></div><div><h2>Uma janela só sua.</h2><p>Use a plataforma em uma janela independente, nos navegadores compatíveis.</p></div><div><h2>Seu progresso acompanha.</h2><p>Entre na mesma conta para acessar seus dados sincronizados quando estiver online.</p></div></section>

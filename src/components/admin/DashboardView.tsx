@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -14,27 +14,20 @@ import {
 } from "recharts";
 import type { DashboardMetrics } from "@/lib/admin/data/dashboard";
 import { ErrorState, TableSkeleton } from "./FeedbackBanner";
+import type { RetentionReport } from "@/lib/admin/retention-contract";
+import { RetentionFunnel } from "./RetentionFunnel";
 
-export function DashboardView() {
+type OverviewMetrics = DashboardMetrics & { retention?: RetentionReport | null };
+
+export function DashboardView({ view = "overview" }: { view?: "overview" | "retention" }) {
+  const retentionView = view === "retention";
+  const title = retentionView ? "Métricas de estudo e compra" : "Visão geral";
   const [range, setRange] = useState<7 | 30 | 90>(30);
-  const [data, setData] = useState<DashboardMetrics | null>(null);
+  const [retry, setRetry] = useState(0);
+  const [data, setData] = useState<OverviewMetrics | null>(null);
+  const [loadedRange, setLoadedRange] = useState<7 | 30 | 90>(30);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async (selectedRange: 7 | 30 | 90) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/admin/dashboard?range=${selectedRange}`);
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Erro ao carregar visão geral.");
-      setData(json as DashboardMetrics);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro inesperado.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(() => {
     let ignore = false;
@@ -45,8 +38,9 @@ export function DashboardView() {
         const res = await fetch(`/api/admin/dashboard?range=${range}`);
         const json = await res.json();
         if (!ignore) {
-          if (!res.ok) throw new Error(json.error ?? "Erro ao carregar visão geral.");
-          setData(json as DashboardMetrics);
+          if (!res.ok) throw new Error(json.error ?? "Erro ao carregar as métricas.");
+          setData(json as OverviewMetrics);
+          setLoadedRange(range);
         }
       } catch (err) {
         if (!ignore) {
@@ -60,13 +54,13 @@ export function DashboardView() {
     }
     fetchData();
     return () => { ignore = true; };
-  }, [range]);
+  }, [range, retry]);
 
   if (loading && !data) {
     return (
       <div className="space-y-6">
         <h1 className="font-serif-display text-[32px] md:text-[36px] leading-tight">
-          Visão geral
+          {title}
         </h1>
         <TableSkeleton rows={6} />
       </div>
@@ -77,9 +71,9 @@ export function DashboardView() {
     return (
       <div className="space-y-6">
         <h1 className="font-serif-display text-[32px] md:text-[36px] leading-tight">
-          Visão geral
+          {title}
         </h1>
-        <ErrorState message={error} onRetry={() => load(range)} />
+        <ErrorState message={error} onRetry={() => setRetry((attempt) => attempt + 1)} />
       </div>
     );
   }
@@ -99,15 +93,29 @@ export function DashboardView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-serif-display text-[32px] md:text-[36px] leading-tight">
-          Visão geral
-        </h1>
-        <p className="text-[var(--text-secondary)] text-base mt-1">
-          Acompanhamento de cadastros, assinaturas e desempenho nos simulados ETEC e IFSP.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-serif-display text-[32px] md:text-[36px] leading-tight">{title}</h1>
+          <p className="text-[var(--text-secondary)] text-base mt-1">
+            {retentionView
+              ? "Acompanhe quem conclui o diagnóstico, volta a estudar e assina o Premium."
+              : "Acompanhamento de cadastros, assinaturas e desempenho nos simulados ETEC e IFSP."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Período das métricas">
+          {([7, 30, 90] as const).map((days) => (
+            <button key={days} type="button" onClick={() => setRange(days)} aria-pressed={range === days}
+              className={`min-h-[44px] px-3.5 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
+                range === days ? "bg-[var(--primary)] text-[var(--primary-text)] border-[var(--primary)]"
+                  : "bg-[var(--bg)] text-[var(--text)] border-[var(--border)] hover:bg-[var(--primary-subtle)]"
+              }`}>
+              {days} dias
+            </button>
+          ))}
+        </div>
       </div>
 
+      {retentionView ? <RetentionFunnel report={data.retention ?? null} range={loadedRange} /> : <>
       {/* Cards KPI */}
       <section aria-label="Indicadores principais" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((kpi) => (
@@ -125,31 +133,9 @@ export function DashboardView() {
 
       {/* Gráfico de linha: Cadastros */}
       <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 className="font-semibold text-lg text-[var(--text)]">
-              Novos cadastros
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Evolução diária no período selecionado
-            </p>
-          </div>
-          <div className="flex gap-2" role="group" aria-label="Filtro de período">
-            {([7, 30, 90] as const).map((days) => (
-              <button
-                key={days}
-                type="button"
-                onClick={() => setRange(days)}
-                className={`min-h-[44px] px-3.5 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
-                  range === days
-                    ? "bg-[var(--primary)] text-[var(--primary-text)] border-[var(--primary)]"
-                    : "bg-[var(--bg)] text-[var(--text)] border-[var(--border)] hover:bg-[var(--primary-subtle)]"
-                }`}
-              >
-                {days} dias
-              </button>
-            ))}
-          </div>
+        <div className="mb-4">
+          <h2 className="font-semibold text-lg text-[var(--text)]">Novos cadastros</h2>
+          <p className="text-sm text-[var(--text-secondary)]">Evolução diária no período selecionado</p>
         </div>
 
         <div className="w-full h-72">
@@ -234,6 +220,7 @@ export function DashboardView() {
           </ResponsiveContainer>
         </div>
       </section>
+      </>}
     </div>
   );
 }

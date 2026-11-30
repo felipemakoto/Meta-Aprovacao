@@ -1,27 +1,45 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import {PremiumCatalog} from "../premium-gate";
 import StudyGoals from "../study-goals";
 import type { DashboardSummary } from "@/lib/quiz/dashboard-contract";
 import StudyShell, { StudyIcon } from "../study-shell";
 import styles from "./dashboard.module.css";
+import StartQuickSimulation from "./start-quick-simulation";
+import StudyStreak from "./study-streak";
+import type { StudyRoutine } from "@/lib/quiz/study-routine";
+import StudyEmailReminder from "../study-email-reminder";
+import StudyReturnObserver from "../study-return-observer";
+import type { AccountPlan } from "@/lib/account/contract";
 
-export default function Dashboard({ summary, preview = false, activity = null, recommendation }: { summary: DashboardSummary | null; preview?: boolean; activity?: { answered: number; correct: number; simulations: number } | null; recommendation?: { href: string; text: string; action: string } }) {
+export default function Dashboard({ summary, preview = false, activity = null, focusTopic, recovery = false, routine = null, activation, emailReminder, pushAvailable = false, plan = "unknown" }: {
+  summary: DashboardSummary | null; preview?: boolean; activity?: { answered: number; correct: number; simulations: number } | null;
+  focusTopic?: string; recovery?: boolean; routine?: StudyRoutine | null; activation?: ReactNode;
+  emailReminder?: { enabled: boolean; available: boolean } | null;
+  pushAvailable?: boolean;
+  plan?: AccountPlan;
+}) {
   const latest = summary?.latest;
   const resultPath = preview ? "/quiz/result/preview" : "/quiz/result/saved";
   const route = (path: string) => path + (preview ? "/preview" : "");
   const date = latest ? new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(new Date(latest.completedAt)) : "";
-  const next = recommendation ?? (latest ? { href: resultPath + "?review=all", text: "Confira as explicações do seu diagnóstico.", action: "Revisar diagnóstico" } :
-    { href: route("/quiz"), text: "Responda a 10 questões para descobrir por onde começar.", action: "Começar diagnóstico" });
   return <StudyShell active="dashboard" preview={preview} homeHref={preview ? "/dashboard/preview" : "/dashboard"} hideAccount>
     <main className={styles.page}>
-      <h1 className={styles.title}>Seus estudos</h1>
-      <p className={styles.intro}>Questões, simulados e respostas para revisar.</p>
+      <h1 className={styles.title}>Estudos</h1>
+      <p className={styles.intro}>Continue seu treino e acompanhe seu progresso.</p>
+      {!preview && summary && <StudyReturnObserver />}
+      {activation}
       {summary && <section className={`${styles.card} ${styles.nextStudy}`} aria-labelledby="next-study-title">
-        <div><h2 id="next-study-title" className={styles.cardTitle}>Seu próximo treino</h2><p className={styles.message}>{next.text}</p></div>
-        <Link className={styles.primary} href={next.href}>{next.action}</Link>
+        <div className={styles.nextStudyCopy}>
+          <h2 id="next-study-title" className={styles.cardTitle}>{recovery ? "Treino de recuperação" : "Seu próximo treino"}</h2>
+          <p className={styles.message}>{focusTopic ? <>{recovery ? "Revise" : "Pratique"} <strong>{focusTopic}</strong> com questões comentadas.</> : <>Faça um simulado rápido de 10 questões<br/> e confira a correção ao terminar.</>}</p>
+        </div>
+        {focusTopic ? <Link className={styles.primary} href={route("/questoes") + "?treino=1"}>Iniciar treino</Link> :
+          preview ? <Link className={styles.primary} href="/simulados/preview?treino=rapido">Iniciar simulado</Link> : <StartQuickSimulation/>}
       </section>}
-      {!preview&&<StudyGoals/>}
-      {!preview&&<p><Link className={styles.textLink} href="/premium/estudos">Abrir plano, revisões e recursos Premium</Link></p>}
+      {routine && <StudyStreak routine={routine} preview={preview} pushAvailable={pushAvailable}/>}
+      {emailReminder && <StudyEmailReminder {...emailReminder} preview={preview} />}
+      {(!preview || routine) && <StudyGoals routine={routine} preview={preview}/>}
       {summary === null ? <section className={styles.card} aria-labelledby="dashboard-error">
         <h2 id="dashboard-error" className={styles.cardTitle}>Não foi possível carregar seus estudos</h2>
         <p className={styles.message}>Seus resultados continuam salvos. Tente novamente em alguns instantes.</p>
@@ -58,6 +76,15 @@ export default function Dashboard({ summary, preview = false, activity = null, r
           <Link className={styles.material} href={route("/simulados")}><span className={`${styles.materialArt} ${styles.simulationArt}`}><StudyIcon name="simulations" /></span><h3>Simulados</h3><p>Responda no seu ritmo e confira o resultado ao finalizar.</p><span className={styles.materialAction}>Ver simulados</span></Link>
         </div>
       </section>
+      {plan !== "unknown" && <section className={styles.plan} aria-labelledby="study-plan-title">
+        <div>
+          <h2 id="study-plan-title" className={styles.cardTitle}>Seu plano</h2>
+          <p>{plan === "premium" ? "Premium ativo" : "Plano gratuito"}</p>
+        </div>
+        <Link className={styles.secondary} href={preview ? `/premium/preview${plan === "premium" ? "?state=active" : ""}` : plan === "premium" ? "/premium/estudos" : "/premium"}>
+          {plan === "premium" ? "Abrir recursos Premium" : "Conhecer o Premium"}
+        </Link>
+      </section>}
       {!preview && (
         <section className={styles.materials} aria-labelledby="premium-tools-title">
           <div className={styles.sectionHeading}>

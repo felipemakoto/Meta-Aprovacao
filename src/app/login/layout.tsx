@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import StudyShell from "../study-shell";
 import styles from "./login.module.css";
-export const metadata: Metadata = { title: "Minha conta | Meta Aprovação", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Entrar | Meta Aprovação", robots: { index: false, follow: false }, referrer: "no-referrer" };
 export default function LoginLayout({ children }: { children: React.ReactNode }) {
   return <StudyShell active="account" focus menu hideMenu><main className={styles.layout}>{children}</main></StudyShell>;
 }

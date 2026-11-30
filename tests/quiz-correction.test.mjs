@@ -22,11 +22,12 @@ test('resultado permite somente feedback público, com consistência de score e 
   assert.throws(()=>toQuizResult({...result,score:0}));
   assert.throws(()=>toQuizResult({...result,questions:result.questions.map(q=>({...q,correct:false}))}));
 });
-test('POST usa cookie como identidade, devolve resultado sem renovar prazo e sem cache',async()=>{
+test('POST usa cookie como identidade e preserva o resultado concluído por sete dias, sem cache',async()=>{
   let received;
   const r=await handlers({submit:async(...args)=>{received=args;return result;}}).POST(req());
   assert.equal(r.status,200);assert.deepEqual(received,[token,answers]);assert.deepEqual(await r.json(),result);
-  assert.match(r.headers.get('cache-control'),/private.*no-store/);assert.equal(r.headers.get('set-cookie'),null);
+  assert.match(r.headers.get('cache-control'),/private.*no-store/);
+  assert.match(r.headers.get('set-cookie'),/__Host-guest_quiz=.*Max-Age=604800.*Secure.*HttpOnly.*SameSite=strict/);
 });
 test('CSRF, origem ausente e configuração insegura não chegam à correção',async()=>{
   const h=handlers({submit:async()=>{assert.fail('DAL chamada');}});

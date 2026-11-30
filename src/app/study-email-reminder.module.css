@@ -1,0 +1,28 @@
+.card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 20px 0 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--home-line, var(--control-border));
+  border-radius: 14px;
+  background: var(--home-paper, var(--control-surface));
+  scroll-margin-top: 120px;
+}
+.icon { flex: none; align-self: flex-start; margin-top: 2px; color: var(--home-accent, var(--color-action)); }
+.copy { flex: 1 1 180px; min-width: 0; }
+.copy h2 { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 700; }
+.copy p { margin: 4px 0 0; color: var(--home-muted, var(--color-text-secondary)); font-size: 15px; line-height: 1.5; }
+.copy p:empty { margin: 0; }
+.card button {
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--home-line, var(--control-border));
+  border-radius: 10px;
+  color: var(--home-accent, var(--color-action));
+  font-weight: 700;
+  cursor: pointer;
+}
+.card button:hover { background: var(--home-sage, var(--control-hover)); }
+.card button:disabled { opacity: .65; cursor: wait; }

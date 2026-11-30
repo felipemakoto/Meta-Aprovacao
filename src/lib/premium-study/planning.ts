@@ -25,17 +25,18 @@ export function generatePlan(workspace:Workspace,at=new Date(),priorities:readon
   const fixed=manual.filter(s=>s.study_date===date);
   let minute=Number(p.startTime.slice(0,2))*60+Number(p.startTime.slice(3)),budget=p.minutes-fixed.reduce((n,s)=>n+s.minutes,0),dayUsed=fixed.reduce((n,s)=>n+s.goal,0);
   const keys=[0,1,2].filter(slot=>!workspace.sessions.some(s=>s.plan_key===`${date}:${slot}`&&(s.source==="manual"||s.completed_at)));
-  if(budget<10||dayUsed>=p.dailyGoal)continue;
+  if(budget<5||dayUsed>=p.dailyGoal)continue;
   const slots=Math.min(keys.length,Math.max(1,Math.floor(budget/30)));
   for(let slot=0;slot<slots;slot++){
    weights.sort((a,b)=>a.assigned/(a.weight*(priorities.includes(a.subject)?1.5:1))-b.assigned/(b.weight*(priorities.includes(b.subject)?1.5:1))||a.subject.localeCompare(b.subject));const target=weights[0];target.assigned++;
    const length=Math.floor(budget/(slots-slot));budget-=length;
    const topic=diagnosis(workspace.groups.filter(g=>g.level==="topic"&&g.subject===target.subject)).find(g=>g.enough&&g.state==="Priorizar")?.topic??"";
-   const kind=d%7===6&&slot===0?"simulation":(workspace.due.review>0&&slot===0?"review":slot===1&&d%2===0?"flashcards":"practice");
+   const kind=length>=10&&d%7===6&&slot===0?"simulation":(workspace.due.review>0&&slot===0?"review":slot===1&&d%2===0?"flashcards":"practice");
    const time=String(Math.floor(minute/60)).padStart(2,"0")+":"+String(minute%60).padStart(2,"0");
    const overlaps=manual.some(s=>{const m=Number(s.start_time.slice(0,2))*60+Number(s.start_time.slice(3,5));return s.study_date===date&&m<minute+length&&m+s.minutes>minute;});
    const week=weekOf(day),available=p.weeklyGoal-(weekUsed.get(week)??0);
-   const goal=Math.min(available,p.dailyGoal-dayUsed,Math.max(1,Math.min(100,Math.ceil(p.dailyGoal/slots))));
+   const sessionGoal = Math.ceil(p.dailyGoal / slots);
+   const goal = Math.min(available, p.dailyGoal - dayUsed, sessionGoal, length <= 10 ? Math.floor(length / 2) : 100);
    if(goal>0&&minute+length<=1440&&!overlaps&&!(date===today&&new Date(`${date}T${time}:00-03:00`).getTime()<=at.getTime())){items.push({key:`${date}:${keys[slot]}`,title:kind==="simulation"?`Simulado personalizado · ${institution.name}`:`${kind==="review"?"Revisar":kind==="flashcards"?"Flashcards":"Praticar"} ${subjects[target.subject as keyof typeof subjects]}`,date,time,minutes:length,subject:target.subject,topic,kind,goal,reminder:p.reminder});weekUsed.set(week,(weekUsed.get(week)??0)+goal);dayUsed+=goal;}
    minute+=length;
   }

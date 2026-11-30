@@ -1,19 +1,17 @@
 import { getVerifiedUser } from "@/lib/auth/user";
-import { readSubscriptionAccess } from "@/lib/data/subscriptions";
-import { parseSubscriptionAccess } from "@/lib/subscriptions/contract";
+import { redirect } from "next/navigation";
 import LoginForm from "./login-form";
 import styles from "../cadastro/signup.module.css";
+import { trainingHref, trainingOrigin } from "@/lib/quiz/training-link";
 export const dynamic = "force-dynamic";
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ continuar?: string; origem?: string }> }) {
   let user: Awaited<ReturnType<typeof getVerifiedUser>>;
   try { user = await getVerifiedUser(); } catch {
     return <section><h1 className={styles.title}>Tente novamente</h1><p className={styles.subtitle}>Não foi possível verificar sua sessão agora.</p><a className={styles.skip} href="/login">Tentar novamente</a></section>;
   }
-  let showPremiumOffer = false;
-  let plan:"normal"|"premium"|"unknown"="unknown";
-  if (user?.email_confirmed_at) {
-    try { const premium=parseSubscriptionAccess(await readSubscriptionAccess(user.id)).hasPremium;showPremiumOffer=!premium;plan=premium?"premium":"normal"; }
-    catch { /* Keep account actions available without assuming a free plan. */ }
-  }
-  return <LoginForm signedIn={!!user} showPremiumOffer={showPremiumOffer} email={user?.email??""} plan={plan} />;
+  const { continuar, origem } = await searchParams;
+  const origin = trainingOrigin(origem);
+  const destination = continuar === "treino" ? trainingHref(origin) : undefined;
+  if (user?.email_confirmed_at) redirect(destination ?? "/dashboard");
+  return <LoginForm destination={destination} trainingOrigin={origin} />;
 }

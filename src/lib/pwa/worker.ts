@@ -1,3 +1,5 @@
+import { trainingHref } from "../quiz/training-link.ts";
+
 // Deliberately no app-shell/RSC/API caching: personalized pages always use network.
 export function serviceWorker(build:string) {
   return `"use strict";
@@ -12,6 +14,26 @@ self.addEventListener('activate',event=>{
 });
 self.addEventListener('message',event=>{
   if(event.data?.type==='ACTIVATE_UPDATE' && event.source?.url && new URL(event.source.url).origin===self.location.origin) self.skipWaiting();
+});
+self.addEventListener('push',event=>{
+  let message;
+  try { message=event.data?.json(); } catch { return; }
+  if(message?.kind!=='study-streak')return;
+  event.waitUntil(self.registration.showNotification('Meta Aprovação', {
+    body:'Tem alguns minutos? Faça um treino curto para manter sua ofensiva de estudo.',
+    icon:'/pwa/icon-192.png',
+    tag:'study-streak',
+    data:{kind:'study-streak'}
+  }));
+});
+self.addEventListener('notificationclick',event=>{
+  if(event.notification.data?.kind!=='study-streak')return;
+  event.notification.close();
+  const destination=new URL(${JSON.stringify(trainingHref("push"))},self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>{
+    const training=clients.find(client=>client.url===destination);
+    return training?training.focus():self.clients.openWindow(destination);
+  }));
 });
 self.addEventListener('fetch',event=>{
   const r=event.request,u=new URL(r.url);

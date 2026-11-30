@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceMenu } from "@/components/choice-menu";
 import { X } from "lucide-react";
 import { useState } from "react";
 import {
@@ -155,10 +156,11 @@ export function UserActionModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {action === "grant_premium" && (
             <div className="space-y-3">
-              <label className="block text-sm font-medium">Duração do Premium</label>
-              <select
+              <label htmlFor="action-duration" className="block text-sm font-medium">Duração do Premium</label>
+              <ChoiceMenu
+                id="action-duration"
                 value={durationType}
-                onChange={(e) => setDurationType(e.target.value as typeof durationType)}
+                onValueChange={nextValue => setDurationType(nextValue as typeof durationType)}
                 className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-base"
               >
                 <option value="7">7 dias</option>
@@ -167,7 +169,7 @@ export function UserActionModal({
                 <option value="365">365 dias</option>
                 <option value="custom">Data personalizada</option>
                 <option value="lifetime">Vitalício</option>
-              </select>
+              </ChoiceMenu>
 
               {durationType === "custom" && (
                 <div>
@@ -200,17 +202,18 @@ export function UserActionModal({
 
           {action === "extend_premium" && (
             <div>
-              <label className="block text-sm font-medium mb-1">Adicionar dias ao plano</label>
-              <select
+              <label htmlFor="action-extension" className="block text-sm font-medium mb-1">Adicionar dias ao plano</label>
+              <ChoiceMenu
+                id="action-extension"
                 value={extendDays}
-                onChange={(e) => setExtendDays(e.target.value as typeof extendDays)}
+                onValueChange={nextValue => setExtendDays(nextValue as typeof extendDays)}
                 className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-base"
               >
                 <option value="7">+7 dias</option>
                 <option value="30">+30 dias</option>
                 <option value="90">+90 dias</option>
                 <option value="365">+365 dias</option>
-              </select>
+              </ChoiceMenu>
             </div>
           )}
 

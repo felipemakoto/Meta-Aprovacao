@@ -4,7 +4,9 @@ import { useEffect,useRef,useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { parseSimulationState,type Simulation } from "@/lib/quiz/simulation-contract";
+import { ChevronRight, History } from "lucide-react";
+import type { Simulation } from "@/lib/quiz/simulation-contract";
+import { startSimulation } from "@/lib/quiz/simulation-client";
 import SimulationSession from "./simulation-session";
 import { demoSimulations,previewSimulation } from "./simulation-preview";
 import base from "../quiz/quiz.module.css";
@@ -24,9 +26,7 @@ export default function Simulations({items=[],unavailable=false,preview=false,li
   if(lock.current||!selectedId)return;
   if(preview){if(limitReached){setError("Você já iniciou o simulado de hoje. O limite renova à meia-noite de São Paulo. Tentativas abertas e a revisão continuam disponíveis.");return;}setDemo(previewSimulation(catalog.find(i=>i.id===selectedId)!));return;}
   lock.current=true;setBusy(true);setError("");
-  try{const r=await fetch("/api/simulations",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"start",id:selectedId}),signal:AbortSignal.timeout(15000)});
-   if(!r.ok){const b=await r.json();throw new Error(b.error==="daily_simulation_limit"?"Você já iniciou o simulado de hoje. O limite renova à meia-noite de São Paulo. Tentativas abertas e a revisão continuam disponíveis.":r.status===401?"Entre novamente para iniciar um simulado.":r.status===429?"Aguarde um minuto para tentar novamente.":"Não foi possível iniciar. O conteúdo pode estar em revisão.");}
-   const state=parseSimulationState(await r.json());router.push("/simulados/"+("quiz" in state?state.quiz.id:state.result.id));
+  try{router.push(await startSimulation(selectedId));
   }catch(e){setError(e instanceof Error&&e.name==="Error"?e.message:"Confira sua conexão e tente novamente.");}finally{void quota.refresh();lock.current=false;setBusy(false);}
  }
  if(demo)return <SimulationSession preview initial={demo} onBack={()=>setDemo(null)}/>;
@@ -40,7 +40,13 @@ export default function Simulations({items=[],unavailable=false,preview=false,li
     <button className={`${base.continue} ${styles.start}`} disabled={busy||!selectedId} onClick={()=>void start()}>{busy?"Preparando…":"Iniciar simulado"}<Image src="/icons/arrow-right.svg" width={23} height={23} alt=""/></button>
    </>}
    <div role="status" aria-live="polite">{error&&<p>{error}</p>}</div>
-   <Link className={styles.historyLink} href="/historico?kind=simulations">Ver meu histórico</Link>
+   <nav className={styles.shortcuts} aria-label="Outras opções de simulado">
+    <Link href={preview ? "/historico/preview?kind=simulations" : "/historico?kind=simulations"}>
+     <span className={styles.shortcutIcon}><History size={21} aria-hidden="true"/></span>
+     <span><strong>Ver meu histórico</strong><small>Consulte resultados e revise suas respostas.</small></span>
+     <ChevronRight size={18} aria-hidden="true"/>
+    </Link>
+   </nav>
   </main>{preview&&<footer className={styles.footer}>Dados ilustrativos.</footer>}
  </div></StudyShell>;
 }

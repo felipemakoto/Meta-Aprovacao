@@ -1,4 +1,5 @@
 "use client";
+import { ChoiceMenu } from "@/components/choice-menu";
 import StudyShell from "../study-shell";
 import { useEffect,useRef,useState } from "react";
 import Image from "next/image";
@@ -34,7 +35,7 @@ export default function Statistics({initial=null,preview=false,initialPeriod="al
  if(detail)return <Result beforeContent={<button className={history.backLink} onClick={()=>setDetail(null)}><Image className={history.backIcon} src="/icons/arrow-right.svg" width={20} height={20} alt=""/>Voltar às estatísticas</button>} preview={detail} saved/>;
  return <StudyShell active="statistics" preview={preview}><div className={base.page}>
 
-  <main><h1 className={styles.title}>Estatísticas</h1><label className={styles.label} htmlFor="statistics-period">Período</label><select className={styles.select} id="statistics-period" value={period} onChange={e=>void load(e.target.value as Period)}><option value="all">Todo o período</option><option value="30d">Últimos 30 dias</option></select>
+  <main><h1 className={styles.title}>Estatísticas</h1><label className={styles.label} htmlFor="statistics-period">Período</label><ChoiceMenu className={styles.select} id="statistics-period" value={period} onValueChange={nextValue => void load(nextValue as Period)}><option value="all">Todo o período</option><option value="30d">Últimos 30 dias</option></ChoiceMenu>
   <div role="status" aria-live="polite" aria-busy={busy}>{busy&&<p className={styles.status}>Carregando estatísticas…</p>}{error&&<p className={styles.status}>{error}</p>}</div>
   {error&&<button className={base.back} onClick={()=>void load(period)}>Tentar novamente</button>}
   {data&&data.answered===0?<p className={styles.status}>{period==="all"?"Ainda não há respostas concluídas nesta conta.":"Não há respostas concluídas nos últimos 30 dias."}</p>:data&&<>

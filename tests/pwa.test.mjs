@@ -29,7 +29,7 @@ function worker(build='test-a'){
  return {calls,stores,lifecycle,request,events,offline:()=>offline=true};
 }
 test('manifest tem identidade, escopo, atalhos protegidos e ícones corretos',()=>{
- const m=manifest();assert.equal(m.name,'Meta Aprovação');assert.equal(m.id,'/');assert.equal(m.scope,'/');assert.equal(m.start_url,'/login');assert.equal(m.display,'standalone');assert.equal(m.icons.length,3);assert.ok(m.icons.some(i=>i.purpose==='maskable'));assert.deepEqual(m.shortcuts.map(i=>i.url),['/dashboard','/questoes']);
+ const m=manifest();assert.equal(m.name,'Meta Aprovação');assert.equal(m.id,'/');assert.equal(m.scope,'/');assert.equal(m.start_url,'/dashboard');assert.equal(m.display,'standalone');assert.equal(m.icons.length,3);assert.ok(m.icons.some(i=>i.purpose==='maskable'));assert.deepEqual(m.shortcuts.map(i=>i.url),['/dashboard','/questoes']);
 });
 test('todos os ícones têm dimensões reais e fundo opaco',async()=>{
  for(const [name,size] of [['icon-192',192],['icon-512',512],['maskable-512',512],['apple-180',180]]){const img=sharp('public/pwa/'+name+'.png');const meta=await img.metadata();assert.equal(meta.width,size);assert.equal(meta.height,size);assert.equal((await img.stats()).isOpaque,true);}
@@ -56,7 +56,7 @@ test('detecção diferencia instalação do contexto atual; instruções reais p
 });
 test('integração mantém opção app permanente e menu contextual, sem instalação por localStorage',()=>{
  const provider=readFileSync('src/app/pwa/provider.tsx','utf8');assert.match(provider,/standalone===false/);assert.doesNotMatch(provider,/localStorage/);assert.match(provider,/data-settings-dirty/);assert.match(provider,/window.confirm/);assert.doesNotMatch(provider,/setStandalone\(true\)/);
- const settings=readFileSync('src/app/configuracoes/settings-panel.tsx','utf8');assert.match(settings,/app:'Aplicativo'/);assert.match(settings,/section==='app'&&<ApplicationPanel/);
+ const settings=readFileSync('src/app/configuracoes/settings-panel.tsx','utf8');assert.match(settings,/app:'Aplicativo'/);assert.match(settings,/section==='app'&&<><ApplicationPanel/);
 });
 function renderApplication(state){
  const file=fileURLToPath(new URL('../src/app/pwa/application-panel.tsx',import.meta.url)),req=createRequire(file),mod=new Module(file);mod.filename=file;

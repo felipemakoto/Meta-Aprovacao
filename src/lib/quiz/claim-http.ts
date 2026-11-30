@@ -43,7 +43,11 @@ export function createClaimHandlers(deps: Dependencies, settings: { secure: bool
       const token = r.cookies.get(settings.secure ? "__Host-guest_quiz" : "guest_quiz")?.value;
       if (!token || !/^[a-f0-9]{64}$/.test(token)) return json({ error: "attempt_unavailable" }, 404);
       await deps.claim(token, userId);
-      return json({ status: "saved" }, 200);
+      const response = json({ status: "saved" }, 200);
+      response.cookies.set(settings.secure ? "__Host-guest_quiz" : "guest_quiz", "", {
+        httpOnly: true, secure: settings.secure, sameSite: "strict", path: "/", maxAge: 0,
+      });
+      return response;
     } catch (e) {
       return e instanceof Error && e.message === "attempt_unavailable"
         ? json({ error: "attempt_unavailable" }, 404) : json({ error: "quiz_unavailable" }, 503);

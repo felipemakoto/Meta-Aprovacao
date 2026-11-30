@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceMenu } from "@/components/choice-menu";
 import { Download } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { downloadCsv, formatDateTimeBR } from "@/lib/admin/format";
@@ -186,11 +187,11 @@ export function AuditView({ actorRole }: { actorRole: AdminRole }) {
           <label htmlFor="a-action" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
             Tipo de ação
           </label>
-          <select
+          <ChoiceMenu
             id="a-action"
             value={action}
-            onChange={(e) => {
-              setAction(e.target.value as AuditActionType | "all");
+            onValueChange={nextValue => {
+              setAction(nextValue as AuditActionType | "all");
               setPage(1);
             }}
             className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm md:text-base"
@@ -201,7 +202,7 @@ export function AuditView({ actorRole }: { actorRole: AdminRole }) {
                 {ACTION_LABELS[key]}
               </option>
             ))}
-          </select>
+          </ChoiceMenu>
         </div>
 
         <div>

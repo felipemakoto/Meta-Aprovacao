@@ -11,6 +11,14 @@ const profile={institution:'etec',examDate:'2027-01-10',weekdays:[1,2,3,4,5],min
 const workspace={asOf:'2026-10-21T12:00:00Z',days:30,groups:[],institutions:[{id:'etec',name:'ETEC',subjects:{matematica:10,portugues:10,ciencias:10,historia:10,geografia:10}}],officialEvents:[],profile,sessions:[],documents:[],reviewHistory:[],due:{review:1,flashcard:0},topics:[],exams:[]};
 const config={mode:'custom',institution:'etec',subjects:['matematica'],topics:[],difficulty:'all',count:10,minutes:30};
 const session={title:'Minha sessão',date:'2026-11-02',time:'18:00',minutes:30,subject:'matematica',topic:'',kind:'practice',goal:10,reminder:15,completed:false,archived:false};
+test('disponibilidade de 5 e 10 minutos gera treino curto e uma meta que cabe na sessão', () => {
+  for (const minutes of [5, 10]) {
+    const short = {...profile, minutes};
+    assert.equal(parseStudyCommand({action:'save_profile',profile:short}).profile.minutes, minutes);
+    const plan = generatePlan({...workspace, profile:short}, new Date(workspace.asOf));
+    assert.ok(plan.length > 0 && plan.every(item => item.minutes === minutes && item.goal <= Math.floor(minutes / 2)));
+  }
+});
 const valid=[{action:'save_profile',profile},{action:'sync_plan'},{action:'save_session',id:null,requestId:id,session},{action:'start_exam',config,requestId:id},{action:'save_exam',id,answers:{[id]:'B'},marked:[id],revision:1},{action:'finish_exam',id,answers:[{questionId:id,answer:'-'}]},{action:'rate_card',questionId:id,mode:'review',rating:3,requestId:id},{action:'register_document',document:{institution:'etec',year:2026,selection:'1º semestre',examUrl:'https://fatweb.s3.amazonaws.com/vestibulinhoetec/a.pdf',answerUrl:'https://fatweb.s3.amazonaws.com/vestibulinhoetec/b.pdf',sourceUrl:'https://vestibulinho.etec.sp.gov.br/provas-gabaritos/'}}];
 
 test('revisão e flashcards compartilham uma área, mantendo links antigos e o contexto das sessões',()=>{

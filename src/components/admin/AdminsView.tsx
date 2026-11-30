@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceMenu } from "@/components/choice-menu";
 import { UserPlus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { formatDateTimeBR } from "@/lib/admin/format";
@@ -178,16 +179,16 @@ export function AdminsView({ currentAdminId }: { currentAdminId: string }) {
             <label htmlFor="adm-role" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
               Papel
             </label>
-            <select
+            <ChoiceMenu
               id="adm-role"
               value={papel}
-              onChange={(e) => setPapel(e.target.value as AdminRole)}
+              onValueChange={nextValue => setPapel(nextValue as AdminRole)}
               className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-base"
             >
               <option value="super_admin">Super Admin</option>
               <option value="suporte">Suporte</option>
               <option value="financeiro">Financeiro</option>
-            </select>
+            </ChoiceMenu>
           </div>
           <button
             type="submit"
@@ -226,10 +227,10 @@ export function AdminsView({ currentAdminId }: { currentAdminId: string }) {
                     <p className="text-xs text-[var(--text-secondary)]">{adm.email}</p>
                   </td>
                   <td className="p-3.5">
-                    <select
+                    <ChoiceMenu
                       aria-label={`Papel de ${adm.nome}`}
                       value={adm.papel}
-                      onChange={(e) => handleRoleChange(adm.id, e.target.value as AdminRole)}
+                      onValueChange={nextValue => handleRoleChange(adm.id, nextValue as AdminRole)}
                       className="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm"
                     >
                       {(Object.keys(ROLE_LABELS) as AdminRole[]).map((r) => (
@@ -237,7 +238,7 @@ export function AdminsView({ currentAdminId }: { currentAdminId: string }) {
                           {ROLE_LABELS[r]}
                         </option>
                       ))}
-                    </select>
+                    </ChoiceMenu>
                   </td>
                   <td className="p-3.5">
                     <span

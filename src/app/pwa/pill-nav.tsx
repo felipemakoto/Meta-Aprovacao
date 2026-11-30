@@ -14,7 +14,6 @@ type IconName =
   | "history"
   | "statistics"
   | "premium"
-  | "account"
   | "settings"
   | "admin";
 
@@ -28,7 +27,7 @@ type NavItem = {
 };
 
 const PRIMARY_ITEMS: NavItem[] = [
-  { key: "dashboard", href: "/dashboard", label: "Estudos", ariaLabel: "Meus estudos", icon: "dashboard", previewable: true },
+  { key: "dashboard", href: "/dashboard", label: "Estudos", icon: "dashboard", previewable: true },
   { key: "questions", href: "/questoes", label: "Questões", icon: "questions", previewable: true },
   { key: "simulations", href: "/simulados", label: "Simulados", icon: "simulations", previewable: true },
 ];
@@ -37,7 +36,6 @@ const MORE_ITEMS: NavItem[] = [
   { key: "history", href: "/historico", label: "Histórico", icon: "history", previewable: true },
   { key: "statistics", href: "/estatisticas", label: "Estatísticas", icon: "statistics", previewable: true },
   { key: "premium", href: "/premium/estudos", label: "Estudos · Premium", icon: "premium" },
-  { key: "account", href: "/login", label: "Minha conta", icon: "account" },
   { key: "settings", href: "/configuracoes", label: "Configurações", icon: "settings" },
 ];
 
@@ -85,12 +83,6 @@ function NavIcon({ name }: { name: IconName }) {
       )}
       {name === "statistics" && <path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3" />}
       {name === "premium" && <path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" />}
-      {name === "account" && (
-        <>
-          <circle cx="12" cy="8" r="4" />
-          <path d="M5 20a7 7 0 0 1 14 0" />
-        </>
-      )}
       {name === "settings" && (
         <>
           <circle cx="12" cy="12" r="3" />
