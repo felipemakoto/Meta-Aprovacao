@@ -4,7 +4,7 @@ import HomeHeader from "./home-header";
 import { MetaMark } from "./home-art";
 import theme from "./home-theme.module.css";
 import styles from "./study-shell.module.css";
-import {InstallLink} from "./pwa/provider";
+import {InstallLink,PwaAdminLink} from "./pwa/provider";
 
 type StudyArea = "dashboard" | "questions" | "simulations" | "history" | "statistics" | "premium";
 const destinations: { area: StudyArea; href: string; label: string }[] = [
@@ -36,12 +36,12 @@ export default function StudyShell({ children, active, preview = false, focus = 
     <HomeHeader className={styles.topbar}><div className={styles.topbarInner}>
       <Link className={styles.brand} href={homeHref} aria-label={homeHref === "/login" ? "Meta Aprovação — entrar" : homeHref === "/" ? "Meta Aprovação — início" : "Meta Aprovação — Estudos"}><MetaMark /><span>Meta Aprovação</span></Link>
       <div className={styles.headerActions}>
-        {!hideMenu && (!focus || menu) && <details className={styles.mobileMenu}><summary>{menu ? "Menu" : "Estudos"}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg></summary><nav aria-label={menu ? "Menu principal" : "Menu de estudos"}>{navigation}<Link href="/configuracoes" aria-current={active === "account" ? "page" : undefined}>Configurações</Link><InstallLink/></nav></details>}
+        {!hideMenu && (!focus || menu) && <details className={styles.mobileMenu}><summary>{menu ? "Menu" : "Estudos"}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg></summary><nav aria-label={menu ? "Menu principal" : "Menu de estudos"}>{navigation}<Link href="/configuracoes" aria-current={active === "account" ? "page" : undefined}>Configurações</Link><PwaAdminLink/><InstallLink/></nav></details>}
         {!menu && !hideAccount && exit && <div className={styles.account}>{exit}</div>}
       </div>
     </div></HomeHeader>
     <div className={`${styles.workspace} ${focus ? styles.focusWorkspace : ""}`}>
-      {!focus && <aside className={styles.sidebar}><nav aria-label="Navegação de estudos">{navigation}</nav></aside>}
+      {!focus && <aside className={styles.sidebar}><nav aria-label="Navegação de estudos">{navigation}<PwaAdminLink/></nav></aside>}
       <div className={`${styles.content} ${plain ? styles.plain : ""}`} id="estudo" tabIndex={-1}>{children}</div>
     </div>
   </div>;

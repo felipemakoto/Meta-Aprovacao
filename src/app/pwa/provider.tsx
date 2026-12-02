@@ -1,6 +1,7 @@
 "use client";
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from "react";
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import {usePathname} from "next/navigation";
 import {appRelease,releaseLabel} from "@/lib/pwa/release";
 import {installationContext,isAppContext,type Platform} from "@/lib/pwa/platform";
@@ -69,4 +70,9 @@ export default function PwaProvider({children}:{children:ReactNode}){
  return <Context.Provider value={{mobileStandalone,standalone,os,instructions,canInstall,install,message,available,waiting,update,workerError,isAdmin:standalone===true&&isAdmin}}>{children}{standalone===true&&(waiting||newer)&&<UpdateNotice/>}<PwaPillNav/></Context.Provider>;
 }
 export function InstallLink({className}:{className?:string}){const {standalone}=usePwa();return standalone===false?<Link href="/baixar" className={className}>Instalar</Link>:null;}
+export function PwaAdminLink(){
+ const {standalone,mobileStandalone,isAdmin}=usePwa();
+ if(!standalone||mobileStandalone||!isAdmin)return null;
+ return <Link href="/admin" prefetch={false}><ShieldCheck size={24} strokeWidth={1.6} aria-hidden="true"/>Painel Admin</Link>;
+}
 export {appRelease,releaseLabel};
