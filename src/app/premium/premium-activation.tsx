@@ -15,7 +15,7 @@ export default function PremiumActivation({ title, description, href }: { title:
       <strong>{title}</strong>
       <p>{description}</p>
     </div>
-    {href && <Link href={href}>Abrir recursos Premium</Link>}
+    {href && <Link href={href}>{href === "/dashboard/preview" ? "Voltar aos estudos" : "Abrir recursos Premium"}</Link>}
   </div>;
 }
 
@@ -36,5 +36,5 @@ export function PaidPremiumActivation({ confirmedAt, preview = false, inWorkspac
   }, [confirmedAt, preview]);
 
   if (!visible) return null;
-  return <div className={styles.paid}><PremiumActivation title="Seu Premium está ativo!" description={preview ? "Prévia da confirmação. Nenhuma cobrança foi realizada." : "Pagamento confirmado. Os recursos Premium já estão disponíveis na sua conta."} href={preview || inWorkspace ? undefined : "/premium/estudos"} /></div>;
+  return <div className={styles.paid}><PremiumActivation title="Seu Premium está ativo!" description={preview ? "Prévia da confirmação. Nenhuma cobrança foi realizada." : "Pagamento confirmado. Os recursos Premium já estão disponíveis na sua conta."} href={preview ? "/dashboard/preview" : inWorkspace ? undefined : "/premium/estudos"} /></div>;
 }

@@ -14,3 +14,7 @@
 .methods label > svg { flex: none; color: var(--home-accent, #237b38); }
 .methods label:hover { border-color: var(--home-accent, #237b38); }
 .methods label:focus-within { outline: 2px solid var(--home-accent, #237b38); outline-offset: 2px; }
+.pixCopy { display: flex; align-items: flex-start; gap: 10px; }
+.pixCopy p { flex: 1; min-width: 0; padding-block: 9px; overflow-wrap: anywhere; font-size: .875rem; user-select: all; }
+.copyButton { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--home-line, #cbd5c5); border-radius: 9px; background: var(--home-sage, #edf5e9); color: var(--home-accent, #237b38); font: 650 .875rem/1.2 var(--home-font, sans-serif); cursor: pointer; }
+.copyButton:hover { border-color: currentColor; }

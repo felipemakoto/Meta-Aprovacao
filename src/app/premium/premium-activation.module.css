@@ -11,6 +11,14 @@
 }
 .activation strong { display: block; font-size: 18px; line-height: 1.35; }
 .paid { margin-block: 16px 24px; }
+.paid .activation {
+  background: linear-gradient(125deg, #173d2b, #22543a);
+  padding: 20px;
+  color: #fff;
+}
+.paid .activation p { color: #e2f1e6; }
+.paid .activation a { color: #fff; }
+.paid .seal { background: #dcf3d7; color: #16442b; }
 .activation p { margin: 3px 0 0; color: var(--home-muted, var(--color-text-secondary)); line-height: 1.5; }
 .activation > div { flex: 1 1 138px; min-width: 0; }
 .activation a {
@@ -34,6 +42,7 @@
   color: white;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .paid .activation { animation: confirmation-in 380ms ease-out both; }
   .seal { animation: seal-in 440ms cubic-bezier(.22, 1, .36, 1) both; }
   .seal path { stroke-dasharray: 1; animation: draw-check 420ms 120ms cubic-bezier(.2, .7, .25, 1) both; }
   .seal::before {
@@ -46,6 +55,7 @@
   }
 }
 :global(html[data-reduce-motion="true"]) .seal,
+:global(html[data-reduce-motion="true"]) .paid .activation,
 :global(html[data-reduce-motion="true"]) .seal path { animation: none; }
 :global(html[data-reduce-motion="true"]) .seal::before { display: none; }
 @keyframes seal-in {
@@ -57,4 +67,8 @@
 @keyframes seal-ring {
   from { transform: scale(.9); opacity: .8; }
   to { transform: scale(1.36); opacity: 0; }
+}
+@keyframes confirmation-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }

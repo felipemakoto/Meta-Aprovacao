@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useRef,useState,type FormEvent} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {ArrowLeft,CreditCard,LockKeyhole,QrCode} from "lucide-react";
+import {ArrowLeft,Check,Copy,CreditCard,LockKeyhole,QrCode} from "lucide-react";
 import {validCpf,type DirectMethod,type DirectState} from "@/lib/subscriptions/direct-contract";
 import CheckoutAction from "../checkout-action";
 import {prepareRisk,retainRisk,tokenizeCard,validCard} from "./card-sdk";
@@ -91,6 +91,7 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
   : null;
  return <main className={styles.page}><Link className={styles.back} href={preview?"/premium/preview":"/premium"}><ArrowLeft size={17} aria-hidden="true"/> Voltar ao plano</Link><header><h1>Assinar Premium</h1>{preview&&<p>Simulação de contratação. O QR Code gerado é demonstrativo e não permite pagamento.</p>}</header><div className={styles.layout}>
   <section className={styles.panel} aria-labelledby="payment-heading"><h2 id="payment-heading">Pagamento</h2>
+   {preview&&<p><Link href="/premium/preview?state=confirmed">Ver animação de compra confirmada</Link></p>}
    {<>
     {!state&&<p role="status">Consultando seu pagamento…</p>}
     {state?.hasPremium&&<p role="status">Premium confirmado. Abrindo seus estudos…</p>}
@@ -103,9 +104,15 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
       {remaining>0&&state.qrImage&&<img className={styles.qr} src={state.qrImage} width="256" height="256" alt={preview?"QR Code demonstrativo":"Código QR do seu pagamento Pix"}/>}
       <p><strong>Vencimento</strong> {pixDeadline} (horário de Brasília)</p>
       <p>{remaining>0?`Tempo restante: ${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,"0")}`:preview?"Código de teste expirado.":"O prazo deste código terminou. Atualize o status para conferir o pagamento."}</p>
-      {remaining>0&&state.qrCode&&<><textarea readOnly aria-label="Código Pix copia e cola" value={state.qrCode}/><button className={styles.secondary} type="button" onClick={async()=>{try{await navigator.clipboard.writeText(state.qrCode!);setCopied(true);}catch{setError("Selecione e copie o código Pix acima.");}}}>{copied?"Código copiado":"Copiar código Pix"}</button></>}
+      {remaining>0&&state.qrCode&&<div className={styles.pixCopy}>
+       <p aria-label="Código Pix copia e cola">{state.qrCode}</p>
+       <button className={styles.copyButton} type="button" aria-label={copied?"Código Pix copiado":"Copiar código Pix"} onClick={async()=>{try{await navigator.clipboard.writeText(state.qrCode!);setCopied(true);setError("");}catch{setError("Selecione e copie o código Pix ao lado.");}}}>
+        {copied?<Check size={16} aria-hidden="true"/>:<Copy size={16} aria-hidden="true"/>}
+        <span aria-live="polite">{copied?"Copiado":"Copiar"}</span>
+       </button>
+      </div>}
      </>}
-     {preview?<button className={styles.secondary} type="button" onClick={()=>{setState({status:"empty",hasPremium:false,serverNow:""});setError("");}}>Voltar aos métodos</button>:<>
+     {!preview&&<>
      {enabled&&state.status==="unknown"&&state.canResume&&<button className={styles.primary} disabled={busy} onClick={()=>action("resume")}>{state.method==="pix"?"Tentar recuperar o código Pix":"Retomar a mesma tentativa"}</button>}
      <button className={styles.secondary} disabled={busy} onClick={()=>action("refresh")}>{busy?"Consultando…":"Atualizar status"}</button>
      {state.method==="pix"&&state.status!=="paid"&&<>
