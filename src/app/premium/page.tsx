@@ -18,7 +18,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   if (state.kind === "login") redirect("/login");
   const { origem, recurso } = await searchParams;
   const source = offerSource(origem);
-  const activeUser = state.kind === "ready" && state.access.hasPremium ? await user : null;
-  return <Premium state={state} offer={premiumOffer(new Date(), state.kind === "ready" ? state.access.hasPaidBefore : true)} integrated={directCheckoutNewPaymentsEnabled()} source={source} resource={recurso}
+  const verified = await user;
+  const activeUser = state.kind === "ready" && state.access.hasPremium ? verified : null;
+  return <Premium state={state} offer={premiumOffer(new Date(), state.kind === "ready" ? state.access.hasPaidBefore : true)} integrated={!!verified?.email_confirmed_at&&directCheckoutNewPaymentsEnabled(verified.id)} source={source} resource={recurso}
     activation={activeUser && <Suspense fallback={null}><RecentPremiumActivation userId={activeUser.id} /></Suspense>} />;
 }

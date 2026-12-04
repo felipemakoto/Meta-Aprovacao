@@ -14,5 +14,5 @@ export default async function Page(){
  if(access?.hasPremium)redirect("/premium/estudos");
  const verified=!!access;
  const enabled=verified&&directCheckoutEnabled();
- return <StudyShell focus plain>{enabled&&<PaymentPageObserver/>}<PaymentForm enabled={enabled} allowNew={enabled&&directCheckoutNewPaymentsEnabled()} email={user.email} clientId={enabled?process.env.CAKTO_CLIENT_ID??"":""}/></StudyShell>;
+ return <StudyShell focus plain>{enabled&&<PaymentPageObserver/>}<PaymentForm enabled={enabled} allowNew={enabled&&directCheckoutNewPaymentsEnabled(user.id)} email={user.email} clientId={enabled?process.env.CAKTO_CLIENT_ID??"":""}/></StudyShell>;
 }

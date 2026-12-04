@@ -105,11 +105,12 @@ test('taxas divergentes bloqueiam antes da intenção, reserva e envio financeir
 });
 test('HTTP exige sessão, origem exata, JSON limitado e nunca aceita identificação do navegador',async()=>{
  let count=0;const empty={status:'empty',hasPremium:false,serverNow:new Date(now).toISOString()};
- const h=(enabled=true,user={id:'verified',email:'verified@example.invalid'},allowNew=enabled)=>directHandlers({user:async()=>user,view:async()=>empty,execute:async(u,c)=>{count++;assert.equal(u.id,'verified');assert.ok(c.action);return empty;}},{enabled,allowNew,origin:'https://meta-aprovacao.vercel.app',secure:true});
+ const h=(enabled=true,user={id:'verified',email:'verified@example.invalid'},allowNew=enabled)=>directHandlers({user:async()=>user,view:async()=>empty,execute:async(u,c)=>{count++;assert.equal(u.id,'verified');assert.ok(c.action);return empty;}},{enabled,allowNew:id=>allowNew&&id==='verified',origin:'https://meta-aprovacao.vercel.app',secure:true});
  const req=(body,headers={})=>new Request('https://meta-aprovacao.vercel.app/api/premium/payment',{method:'POST',headers:{origin:'https://meta-aprovacao.vercel.app','content-type':'application/json',...headers},body:JSON.stringify(body)});
  assert.equal((await h().POST(req({...command,method:"pix_auto"}))).status,503);assert.equal(count,0);
  assert.equal((await h().POST(req(command,{origin:'https://evil.invalid'}))).status,403);assert.equal(count,0);
  assert.equal((await h(true,undefined,false).POST(req(command))).status,503);assert.equal(count,0);
+ assert.equal((await h(true,{id:'another-user',email:'another@example.invalid'}).POST(req(command))).status,503);assert.equal(count,0);
  assert.equal((await h(true,undefined,false).POST(req({action:'resume'}))).status,200);
  assert.equal((await h(true,null).POST(req(command))).status,401);assert.equal((await h().POST(req({...command,email:'other@example.invalid'}))).status,400);
  assert.equal((await h().POST(req({...command,name:'a'.repeat(9000)}))).status,413);
