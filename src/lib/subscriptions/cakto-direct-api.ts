@@ -1,10 +1,15 @@
-import {caktoTransport,CaktoReadError,record} from "./cakto-api.ts";
+import {caktoTransport,CaktoReadError,orderUuid,record} from "./cakto-api.ts";
 import type {CheckoutOffer} from "./checkout-contract.ts";
 import type {DirectMethod} from "./direct-contract.ts";
 import {validateDirectFees} from "./direct-fees.ts";
 export function caktoDirectApi(env:Record<string,string|undefined>,transport:typeof fetch=fetch){
  const {json,token}=caktoTransport(env,transport);
  return {
+  async order(id:string){
+   orderUuid(id);
+   const access=await token();
+   return json(`orders/${id}/`,{method:"GET",headers:{Authorization:`Bearer ${access}`}},1024*1024,"order");
+  },
   async validateOffer(offer:CheckoutOffer,method:DirectMethod){
    const access=await token(),options={method:"GET",headers:{Authorization:`Bearer ${access}`}};
    const o=await json(`offers/${offer.offerId}/`,options,65536,"offer");

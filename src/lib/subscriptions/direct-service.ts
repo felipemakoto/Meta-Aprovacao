@@ -2,6 +2,7 @@ import {randomUUID} from "node:crypto";
 import {directPayload,providerDirectResult,type DirectInput,type DirectMethod,type DirectState} from "./direct-contract.ts";
 import {openPayment,sealPayment} from "./direct-crypto.ts";
 import {definitePaymentRejection,directOrderState} from "./cakto-direct-api.ts";
+import {CaktoReadError} from "./cakto-api.ts";
 import type {CheckoutOffer} from "./checkout-contract.ts";
 type Attempt={id:string;reference:string;method:DirectMethod;state:Exclude<DirectState["status"],"empty">;payload:string|null;payload_hash:string;order_id:string|null;qr_code:string|null;qr_expires_at:string|null;created_at:string;intent_expires_at?:string};
 type User={id:string;email:string};
@@ -13,7 +14,11 @@ export function directService(deps:Dependencies){
   if(access.hasPremium)return {...base,status:"complete"};
   const row=await read(user);
   if(!row)return {...base,status:"empty"};
-  return {...base,status:row.state,method:row.method,...(row.state==="unknown"?{canResume:!!row.payload&&Date.parse(row.intent_expires_at??"")>deps.now()&&deps.now()-Date.parse(row.created_at)<23*3600000}:{}),...(row.qr_code&&row.qr_expires_at?{qrCode:row.qr_code,qrImage:await deps.qr(row.qr_code),expiresAt:row.qr_expires_at}:{})};
+  const expiresAt=row.state==="awaiting" ? row.qr_expires_at : null;
+  const qrCode=expiresAt&&Date.parse(expiresAt)>deps.now() ? row.qr_code : null;
+  // The copy-and-paste code is still usable if image rendering fails.
+  const qrImage=qrCode ? await deps.qr(qrCode).catch(()=>undefined) : undefined;
+  return {...base,status:row.state,method:row.method,...(row.state==="unknown"?{canResume:!!row.payload&&Date.parse(row.intent_expires_at??"")>deps.now()&&deps.now()-Date.parse(row.created_at)<23*3600000}:{}),...(expiresAt?{expiresAt}:{}),...(qrCode?{qrCode,qrImage}:{})};
  }
  async function execute(user:User,input:DirectInput):Promise<DirectState>{
   if((await deps.access(user.id)).hasPremium){
@@ -53,6 +58,8 @@ export function directService(deps:Dependencies){
    const confirmed=providerDirectResult(raw,{method:row.method,productId:offer.productId,offerId:offer.offerId});
    await finish(confirmed.status,confirmed.orderId,confirmed.qrCode,confirmed.expiresAt);
   }catch(error){
+   if(error instanceof CaktoReadError)console.warn("direct_checkout_provider_error",{operation:error.operation,status:error.status,reason:error.reason,timedOut:error.timedOut});
+   else if(error instanceof Error&&["provider_pix_details_invalid","provider_response_unconfirmed"].includes(error.message))console.warn("direct_checkout_provider_error",{reason:error.message});
    // No new key after timeouts, 409, 429, 5xx, malformed result or failed persistence.
    // If finish fails, its lease expires into unknown and the same key is retained.
    try{await finish(definitePaymentRejection(error)?"failed":"unknown");}catch{/* Fail closed; never fabricate success. */}

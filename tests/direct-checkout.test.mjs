@@ -28,10 +28,11 @@ test('resposta financeira divergente nunca é aprovada e QR não libera acesso',
  const expected={method:'pix',productId:'product',offerId:'offer'};assert.equal(providerDirectResult(response,expected).status,'awaiting');
  for(const changed of [{amount:'22.99'},{amount:23.98},{currency:'USD'},{product:{id:'other'}},{offer:{id:'other',price:'22.99'}},{paymentMethod:'credit_card'},{status:'unknown'},{pix:{...response.pix,expirationDate:'bad'}}])assert.throws(()=>providerDirectResult({...response,...changed},expected));
  assert.equal(providerDirectResult({...response,status:'paid'},expected).status,'paid');
+ assert.equal(providerDirectResult({...response,pix:{qrCode:' '+response.pix.qrCode+'\n',expirationDate:'2026-10-21 20:00:00+0000 '}},expected).expiresAt,'2026-10-21T20:00:00.000Z');
 });
-function fixture({reject,hasPremium=false,validateError,offerError}={}){
+function fixture({reject,hasPremium=false,validateError,offerError,qrError}={}){
  let row=null,calls=0,body,keys=[],writes=[],reads=0;
- const deps={now:()=>now,secret,offer:()=>{if(offerError)throw Error(offerError);return offer;},access:async()=>({hasPremium}),validate:async()=>{if(validateError)throw Error(validateError);},intent:async()=>({reference}),qr:async()=> 'data:image/png;base64,fixture',order:async()=>{reads++;return {id:order,sck:reference,product:{id:'product'},status:'paid'};},
+ const deps={now:()=>now,secret,offer:()=>{if(offerError)throw Error(offerError);return offer;},access:async()=>({hasPremium}),validate:async()=>{if(validateError)throw Error(validateError);},intent:async()=>({reference}),qr:async()=>{if(qrError)throw Error('qr_render_failed');return 'data:image/png;base64,fixture';},order:async()=>{reads++;return {id:order,sck:reference,product:{id:'product'},status:'paid'};},
   rpc:async(name,args)=>{
    writes.push(name);
    if(name==='read_direct_checkout')return row;
@@ -54,6 +55,14 @@ test('timeout mantém tentativa bloqueada; retomada usa exatamente o mesmo corpo
  const f=fixture({reject:true});const first=await f.api.execute(f.user,command),body=JSON.stringify(f.body);assert.equal(first.status,'unknown');assert.equal(first.canResume,true);
  await f.api.execute(f.user,command);assert.equal(f.calls,1);
  const resumed=await f.api.execute(f.user,{action:'resume'});assert.equal(resumed.status,'awaiting');assert.equal(f.calls,2);assert.equal(f.keys[0],f.keys[1]);assert.equal(JSON.stringify(f.body),body);
+});
+test('a falha na imagem preserva o Pix copia e cola e seu vencimento',async()=>{
+ const f=fixture({qrError:true});
+ const state=await f.api.execute(f.user,command);
+ assert.equal(state.status,'awaiting');
+ assert.equal(state.qrImage,undefined);
+ assert.equal(state.qrCode,response.pix.qrCode);
+ assert.equal(state.expiresAt,'2026-10-21T20:00:00.000Z');
 });
 test('Premium já ativo bloqueia compra antes de acessar a API financeira',async()=>{
  const f=fixture({hasPremium:true});await assert.rejects(f.api.execute(f.user,command),/already_premium/);assert.equal(f.calls,0);assert.equal((await f.api.view(f.user.id)).status,'complete');

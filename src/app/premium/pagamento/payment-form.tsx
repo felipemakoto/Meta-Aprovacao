@@ -11,6 +11,7 @@ import styles from "./payment.module.css";
 const labels:Record<Exclude<DirectMethod,"pix_auto">,string>={pix:"Pix",credit_card:"Cartão"};
 export default function PaymentForm({enabled,email,clientId,preview}:{enabled:boolean;email:string;clientId:string;preview?:{code:string;qrImage:string}}){
  const router=useRouter(),lock=useRef(false),clock=useRef({server:0,local:0}),form=useRef<HTMLFormElement>(null);
+ const stateRevision=useRef(0);
  const [state,setState]=useState<DirectState|null>(preview?{status:"empty",hasPremium:false,serverNow:""}:null),[method,setMethod]=useState<Exclude<DirectMethod,"pix_auto">>("pix"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[remaining,setRemaining]=useState(0),[copied,setCopied]=useState(false);
  const cardActive=!preview&&enabled&&method==="credit_card"&&(state?.status==="empty"||state?.status==="failed");
  useEffect(()=>{
@@ -20,12 +21,18 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
  },[cardActive,clientId]);
  const accept=useCallback((value:DirectState)=>{
   if(!value||!["empty","processing","unknown","awaiting","paid","failed","complete"].includes(value.status)||typeof value.hasPremium!=="boolean"||!Number.isFinite(Date.parse(value.serverNow)))throw Error("unavailable");
-  clock.current={server:Date.parse(value.serverNow),local:performance.now()};setState(value);
+  stateRevision.current++;
+  clock.current={server:Date.parse(value.serverNow),local:performance.now()};
+  setRemaining(value.expiresAt?Math.max(0,Math.ceil((Date.parse(value.expiresAt)-clock.current.server)/1000)):0);
+  setState(value);
   if(value.hasPremium)router.replace("/premium/estudos");
  },[router]);
  const load=useCallback(async()=>{
+  const revision=stateRevision.current;
   const r=await fetch("/api/premium/payment",{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
-  if(r.status===401){router.replace("/login");return;}if(!r.ok)throw Error("unavailable");accept(await r.json());
+  if(r.status===401){router.replace("/login");return;}if(!r.ok)throw Error("unavailable");
+  const value=await r.json();
+  if(stateRevision.current===revision)accept(value);
  },[accept,router]);
  useEffect(()=>{
   if(preview)return;
@@ -79,6 +86,9 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
   }finally{lock.current=false;setBusy(false);}
  }
  const pending=state&&["processing","unknown","awaiting","paid"].includes(state.status),canPay=state&&["empty","failed"].includes(state.status);
+ const pixDeadline=state?.status==="awaiting"&&state.expiresAt
+  ? new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Sao_Paulo"}).format(new Date(state.expiresAt))
+  : null;
  return <main className={styles.page}><Link className={styles.back} href={preview?"/premium/preview":"/premium"}><ArrowLeft size={17} aria-hidden="true"/> Voltar ao plano</Link><header><h1>Assinar Premium</h1>{preview&&<p>Simulação de contratação. O QR Code gerado é demonstrativo e não permite pagamento.</p>}</header><div className={styles.layout}>
   <section className={styles.panel} aria-labelledby="payment-heading"><h2 id="payment-heading">Pagamento</h2>
    {<>
@@ -87,16 +97,21 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
     {pending&&<div className={styles.status}>
      <h3>{preview?`${labels[method]} de teste`:state.status==="paid"?"Pagamento recebido":state.qrCode?"Conclua no aplicativo do seu banco":"Conferindo seu pagamento"}</h3>
      <p>{preview?"Confira o QR Code, o contador e o botão de copiar.":state.status==="paid"?"Estamos confirmando o acesso à sua conta.":state.qrCode?state.method==="pix_auto"?"Confira o valor e a autorização das cobranças mensais no banco. Autorizar o Pix Automático, por si só, não libera o Premium.":"Confira o valor e o destinatário antes de pagar.":"Não inicie outro pagamento enquanto verificamos esta tentativa."}</p>
-     {state.qrCode&&<>
+     {pixDeadline&&<>
       {/* Locally generated QR; never loaded from a third-party image service. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {remaining>0&&<img className={styles.qr} src={state.qrImage} width="256" height="256" alt={preview?"QR Code demonstrativo":"Código QR do seu pagamento Pix"}/>}
-      <p>{remaining>0?`Validade deste código Pix: ${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,"0")}`:preview?"Código de teste expirado.":"O prazo deste código terminou. Consulte o status para saber se o pagamento foi recebido."}</p>
-      {remaining>0&&<><textarea readOnly aria-label="Código Pix copia e cola" value={state.qrCode}/><button className={styles.secondary} type="button" onClick={async()=>{try{await navigator.clipboard.writeText(state.qrCode!);setCopied(true);}catch{setError("Selecione e copie o código Pix acima.");}}}>{copied?"Código copiado":"Copiar código Pix"}</button></>}
+      {remaining>0&&state.qrImage&&<img className={styles.qr} src={state.qrImage} width="256" height="256" alt={preview?"QR Code demonstrativo":"Código QR do seu pagamento Pix"}/>}
+      <p><strong>Vencimento</strong> {pixDeadline} (horário de Brasília)</p>
+      <p>{remaining>0?`Tempo restante: ${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,"0")}`:preview?"Código de teste expirado.":"O prazo deste código terminou. Atualize o status para conferir o pagamento."}</p>
+      {remaining>0&&state.qrCode&&<><textarea readOnly aria-label="Código Pix copia e cola" value={state.qrCode}/><button className={styles.secondary} type="button" onClick={async()=>{try{await navigator.clipboard.writeText(state.qrCode!);setCopied(true);}catch{setError("Selecione e copie o código Pix acima.");}}}>{copied?"Código copiado":"Copiar código Pix"}</button></>}
      </>}
      {preview?<button className={styles.secondary} type="button" onClick={()=>{setState({status:"empty",hasPremium:false,serverNow:""});setError("");}}>Voltar aos métodos</button>:<>
-     {enabled&&state.status==="unknown"&&state.canResume&&<button className={styles.primary} disabled={busy} onClick={()=>action("resume")}>Retomar a mesma tentativa</button>}
+     {enabled&&state.status==="unknown"&&state.canResume&&<button className={styles.primary} disabled={busy} onClick={()=>action("resume")}>{state.method==="pix"?"Tentar recuperar o código Pix":"Retomar a mesma tentativa"}</button>}
      <button className={styles.secondary} disabled={busy} onClick={()=>action("refresh")}>{busy?"Consultando…":"Atualizar status"}</button>
+     {state.method==="pix"&&state.status!=="paid"&&<>
+      <Link className={styles.back} href="/dashboard">Sair do pagamento</Link>
+      <p>Se você desistiu, deixe o Pix vencer. Sair desta tela não invalida o código no banco.</p>
+     </>}
      <Link href="/suporte">Já pagou ou precisa de ajuda?</Link>
      </>}
     </div>}

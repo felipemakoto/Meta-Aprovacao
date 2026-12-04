@@ -23,8 +23,12 @@ export function providerDirectResult(value:unknown,expected:{method:DirectMethod
  if(typeof v.id!=="string"||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(v.id)||product.id!==expected.productId||offer.id!==expected.offerId||v.paymentMethod!==expected.method||v.amount!=="23.98"||(v.currency!==undefined&&v.currency!=="BRL")||Number(offer.price)!==22.99||!["paid","waiting_payment","processing","authorized","declined","refused"].includes(String(v.status)))throw Error("provider_response_unconfirmed");
  let qrCode:string|null=null,expiresAt:string|null=null;
  if(expected.method!=="credit_card"&&v.status==="waiting_payment"){
-  const pix=object(v.pix);if(typeof pix.qrCode!=="string"||pix.qrCode.length<40||pix.qrCode.length>4096||!/^[\x20-\x7e]+$/.test(pix.qrCode)||typeof pix.expirationDate!=="string"||!/(Z|[+-]\d{2}:\d{2})$/.test(pix.expirationDate)||!Number.isFinite(Date.parse(pix.expirationDate.replace(" ","T"))))throw Error("provider_response_unconfirmed");
-  qrCode=pix.qrCode;expiresAt=new Date(pix.expirationDate.replace(" ","T")).toISOString();
+  const pix=object(v.pix);
+  const code=typeof pix.qrCode==="string"?pix.qrCode.trim():"";
+  const timestamp=typeof pix.expirationDate==="string"?pix.expirationDate.trim().replace(" ","T"):"";
+  const deadline=/(Z|[+-]\d{2}:?\d{2})$/i.test(timestamp)?Date.parse(timestamp):NaN;
+  if(code.length<40||code.length>4096||!/^[\x20-\x7e]+$/.test(code)||!Number.isFinite(deadline))throw Error("provider_pix_details_invalid");
+  qrCode=code;expiresAt=new Date(deadline).toISOString();
  }
  const status=v.status==="paid"?"paid":["declined","refused"].includes(String(v.status))?"failed":"awaiting";
  return {orderId:v.id,status,qrCode,expiresAt} as const;
