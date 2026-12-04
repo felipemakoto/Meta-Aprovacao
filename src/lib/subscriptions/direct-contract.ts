@@ -33,3 +33,17 @@ export function providerDirectResult(value:unknown,expected:{method:DirectMethod
  const status=v.status==="paid"?"paid":["declined","refused"].includes(String(v.status))?"failed":"awaiting";
  return {orderId:v.id,status,qrCode,expiresAt} as const;
 }
+
+export function reconciledPixResult(raw:unknown,order:unknown,expected:{productId:string;offerId:string;reference:string}){
+ const response=object(raw),verified=object(order);
+ if(typeof response.id!=="string"||response.id!==verified.id||verified.sck!==expected.reference||
+    object(verified.product).id!==expected.productId||verified.paymentMethod!=="pix"||
+    verified.amount!=="23.98"||verified.baseAmount!=="22.99"||verified.currency!=="BRL"||
+    verified.status!=="waiting_payment"||
+    (response.product!==undefined&&object(response.product).id!==expected.productId)||
+    (response.offer!==undefined&&(object(response.offer).id!==expected.offerId||Number(object(response.offer).price)!==22.99))||
+    (response.amount!==undefined&&response.amount!=="23.98"&&response.amount!==23.98)||
+    (response.currency!==undefined&&response.currency!=="BRL")||
+    (response.paymentMethod!==undefined&&response.paymentMethod!=="pix"))throw Error("provider_response_unconfirmed");
+ return providerDirectResult({...verified,offer:{id:expected.offerId,price:22.99},pix:response.pix},{...expected,method:"pix"});
+}

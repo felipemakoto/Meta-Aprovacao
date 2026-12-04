@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {validCpf,parseDirectInput,directPayload,providerDirectResult} from '../src/lib/subscriptions/direct-contract.ts';
+import {validCpf,parseDirectInput,directPayload,providerDirectResult,reconciledPixResult} from '../src/lib/subscriptions/direct-contract.ts';
 import {sealPayment,openPayment} from '../src/lib/subscriptions/direct-crypto.ts';
 import {directHandlers} from '../src/lib/subscriptions/direct-http.ts';
 import {directService} from '../src/lib/subscriptions/direct-service.ts';
@@ -29,6 +29,16 @@ test('resposta financeira divergente nunca é aprovada e QR não libera acesso',
  for(const changed of [{amount:'22.99'},{amount:23.98},{currency:'USD'},{product:{id:'other'}},{offer:{id:'other',price:'22.99'}},{paymentMethod:'credit_card'},{status:'unknown'},{pix:{...response.pix,expirationDate:'bad'}}])assert.throws(()=>providerDirectResult({...response,...changed},expected));
  assert.equal(providerDirectResult({...response,status:'paid'},expected).status,'paid');
  assert.equal(providerDirectResult({...response,pix:{qrCode:' '+response.pix.qrCode+'\n',expirationDate:'2026-10-21 20:00:00+0000 '}},expected).expiresAt,'2026-10-21T20:00:00.000Z');
+});
+test('Pix usa o código da resposta original quando a consulta confirma os dados que faltaram',()=>{
+ const expected={productId:'product',offerId:'offer',reference};
+ const raw={id:order,amount:23.98,pix:response.pix};
+ const verified={...response,sck:reference,baseAmount:'22.99',currency:'BRL'};
+ assert.equal(reconciledPixResult(raw,verified,expected).qrCode,response.pix.qrCode);
+ for(const change of [{id:randomUUID()},{sck:'b'.repeat(64)},{amount:'22.99'},{currency:'USD'},{status:'paid'}]){
+  assert.throws(()=>reconciledPixResult(raw,{...verified,...change},expected),/provider_response_unconfirmed/);
+ }
+ assert.throws(()=>reconciledPixResult({...raw,amount:22.99},verified,expected),/provider_response_unconfirmed/);
 });
 function fixture({reject,hasPremium=false,validateError,offerError,qrError,orderStatus='paid'}={}){
  let row=null,calls=0,body,keys=[],writes=[],reads=0;
@@ -95,10 +105,12 @@ test('taxas divergentes bloqueiam antes da intenção, reserva e envio financeir
 });
 test('HTTP exige sessão, origem exata, JSON limitado e nunca aceita identificação do navegador',async()=>{
  let count=0;const empty={status:'empty',hasPremium:false,serverNow:new Date(now).toISOString()};
- const h=(enabled=true,user={id:'verified',email:'verified@example.invalid'})=>directHandlers({user:async()=>user,view:async()=>empty,execute:async(u,c)=>{count++;assert.equal(u.id,'verified');assert.ok(c.action);return empty;}},{enabled,origin:'https://meta-aprovacao.vercel.app',secure:true});
+ const h=(enabled=true,user={id:'verified',email:'verified@example.invalid'},allowNew=enabled)=>directHandlers({user:async()=>user,view:async()=>empty,execute:async(u,c)=>{count++;assert.equal(u.id,'verified');assert.ok(c.action);return empty;}},{enabled,allowNew,origin:'https://meta-aprovacao.vercel.app',secure:true});
  const req=(body,headers={})=>new Request('https://meta-aprovacao.vercel.app/api/premium/payment',{method:'POST',headers:{origin:'https://meta-aprovacao.vercel.app','content-type':'application/json',...headers},body:JSON.stringify(body)});
  assert.equal((await h().POST(req({...command,method:"pix_auto"}))).status,503);assert.equal(count,0);
  assert.equal((await h().POST(req(command,{origin:'https://evil.invalid'}))).status,403);assert.equal(count,0);
+ assert.equal((await h(true,undefined,false).POST(req(command))).status,503);assert.equal(count,0);
+ assert.equal((await h(true,undefined,false).POST(req({action:'resume'}))).status,200);
  assert.equal((await h(true,null).POST(req(command))).status,401);assert.equal((await h().POST(req({...command,email:'other@example.invalid'}))).status,400);
  assert.equal((await h().POST(req({...command,name:'a'.repeat(9000)}))).status,413);
  assert.equal((await h(false).POST(req(command))).status,503);assert.equal((await h(false).POST(req({action:'resume'}))).status,503);

@@ -1,8 +1,8 @@
 import {randomUUID} from "node:crypto";
-import {directPayload,providerDirectResult,type DirectInput,type DirectMethod,type DirectState} from "./direct-contract.ts";
+import {directPayload,providerDirectResult,reconciledPixResult,type DirectInput,type DirectMethod,type DirectState} from "./direct-contract.ts";
 import {openPayment,sealPayment} from "./direct-crypto.ts";
 import {definitePaymentRejection,directOrderState} from "./cakto-direct-api.ts";
-import {CaktoReadError} from "./cakto-api.ts";
+import {CaktoReadError,orderUuid,record} from "./cakto-api.ts";
 import type {CheckoutOffer} from "./checkout-contract.ts";
 type Attempt={id:string;reference:string;method:DirectMethod;state:Exclude<DirectState["status"],"empty">;payload:string|null;payload_hash:string;order_id:string|null;qr_code:string|null;qr_expires_at:string|null;created_at:string;intent_expires_at?:string};
 type User={id:string;email:string};
@@ -59,7 +59,15 @@ export function directService(deps:Dependencies){
    // Persisted ciphertext is reused byte-for-byte after network uncertainty.
    const payload=openPayment(row.payload!,row.payload_hash,deps.secret);
    const raw=await deps.create(payload,row.id);
-   const confirmed=providerDirectResult(raw,{method:row.method,productId:offer.productId,offerId:offer.offerId});
+   const expected={method:row.method,productId:offer.productId,offerId:offer.offerId};
+   let confirmed;
+   try{confirmed=providerDirectResult(raw,expected);}catch(error){
+    if(row.method!=="pix")throw error;
+    const id=record(raw).id;
+    if(typeof id!=="string")throw error;
+    console.warn("direct_checkout_pix_reconcile",{reason:error instanceof Error?error.message:"unknown",hasPix:!!record(raw).pix});
+    confirmed=reconciledPixResult(raw,await deps.order(orderUuid(id)),{...expected,reference:row.reference});
+   }
    await finish(confirmed.status,confirmed.orderId,confirmed.qrCode,confirmed.expiresAt);
   }catch(error){
    if(error instanceof CaktoReadError)console.warn("direct_checkout_provider_error",{operation:error.operation,status:error.status,reason:error.reason,timedOut:error.timedOut});

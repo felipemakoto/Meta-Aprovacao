@@ -4,7 +4,7 @@ import { getVerifiedUser } from "@/lib/auth/user";
 import { readSubscriptionPricing } from "@/lib/data/subscriptions";
 import { loadPremium, premiumOffer } from "@/lib/subscriptions/contract";
 import Premium from "./premium";
-import {directCheckoutEnabled} from "@/lib/subscriptions/direct-config";
+import {directCheckoutNewPaymentsEnabled} from "@/lib/subscriptions/direct-config";
 import { offerSource } from "@/lib/subscriptions/offer-source";
 import RecentPremiumActivation from "./recent-premium-activation";
 export const dynamic = "force-dynamic";
@@ -19,6 +19,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const { origem, recurso } = await searchParams;
   const source = offerSource(origem);
   const activeUser = state.kind === "ready" && state.access.hasPremium ? await user : null;
-  return <Premium state={state} offer={premiumOffer(new Date(), state.kind === "ready" ? state.access.hasPaidBefore : true)} integrated={directCheckoutEnabled()} source={source} resource={recurso}
+  return <Premium state={state} offer={premiumOffer(new Date(), state.kind === "ready" ? state.access.hasPaidBefore : true)} integrated={directCheckoutNewPaymentsEnabled()} source={source} resource={recurso}
     activation={activeUser && <Suspense fallback={null}><RecentPremiumActivation userId={activeUser.id} /></Suspense>} />;
 }

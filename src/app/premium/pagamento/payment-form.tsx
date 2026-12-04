@@ -9,11 +9,11 @@ import {prepareRisk,retainRisk,tokenizeCard,validCard} from "./card-sdk";
 import styles from "./payment.module.css";
 
 const labels:Record<Exclude<DirectMethod,"pix_auto">,string>={pix:"Pix",credit_card:"Cartão"};
-export default function PaymentForm({enabled,email,clientId,preview}:{enabled:boolean;email:string;clientId:string;preview?:{code:string;qrImage:string}}){
+export default function PaymentForm({enabled,email,clientId,preview,allowNew=Boolean(preview)}:{enabled:boolean;allowNew?:boolean;email:string;clientId:string;preview?:{code:string;qrImage:string}}){
  const router=useRouter(),lock=useRef(false),clock=useRef({server:0,local:0}),form=useRef<HTMLFormElement>(null);
  const stateRevision=useRef(0);
  const [state,setState]=useState<DirectState|null>(preview?{status:"empty",hasPremium:false,serverNow:""}:null),[method,setMethod]=useState<Exclude<DirectMethod,"pix_auto">>("pix"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[remaining,setRemaining]=useState(0),[copied,setCopied]=useState(false);
- const cardActive=!preview&&enabled&&method==="credit_card"&&(state?.status==="empty"||state?.status==="failed");
+ const cardActive=!preview&&enabled&&allowNew&&method==="credit_card"&&(state?.status==="empty"||state?.status==="failed");
  useEffect(()=>{
   if(!cardActive)return;let active=true;const risk=retainRisk(clientId);
   void risk.ready.catch(()=>{if(active)setError("Não foi possível iniciar a proteção do cartão. Escolha Pix ou tente novamente.");});
@@ -63,7 +63,7 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
   accept({status:"awaiting",method,qrCode:preview.code,qrImage:preview.qrImage,expiresAt:new Date(now+300000).toISOString(),serverNow:new Date(now).toISOString(),hasPremium:false});
  }
  async function submit(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();if(preview||lock.current||!state||!["empty","failed"].includes(state.status))return;
+  event.preventDefault();if(preview||!allowNew||lock.current||!state||!["empty","failed"].includes(state.status))return;
   const element=event.currentTarget;if(!element.reportValidity())return;
   lock.current=true;setBusy(true);setError("");let dispatched=false;
   try{
@@ -114,7 +114,7 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
      </>}
      {!preview&&<>
      {enabled&&state.status==="unknown"&&state.canResume&&<button className={styles.primary} disabled={busy} onClick={()=>action("resume")}>{state.method==="pix"?"Tentar recuperar o código Pix":"Retomar a mesma tentativa"}</button>}
-     {state.status==="unknown"&&state.method==="pix"&&!state.canResume&&<p>O código Pix desta tentativa está indisponível. Atualize o status para consultar a Cakto. Se continuar pendente, o suporte pode verificar o pedido.</p>}
+     {state.status==="unknown"&&state.method==="pix"&&<p>O código não foi exibido aqui. Confira o e-mail da compra, inclusive o spam, para localizar o Pix da mesma tentativa. Se ele tiver vencido, atualize o status.</p>}
      <button className={styles.secondary} disabled={busy} onClick={()=>action("refresh")}>{busy?"Consultando…":"Atualizar status"}</button>
      {state.method==="pix"&&state.status!=="paid"&&<>
       <Link className={styles.back} href="/dashboard">Sair do pagamento</Link>
@@ -123,8 +123,8 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
      <Link href="/suporte">Já pagou ou precisa de ajuda?</Link>
      </>}
     </div>}
-    {!enabled&&canPay&&<><p>Conclua sua assinatura no checkout seguro da Cakto.</p><CheckoutAction/></>}
-    {enabled&&canPay&&<form ref={form} onSubmit={submit}>
+    {(!enabled||!allowNew)&&canPay&&<><p>Conclua sua assinatura no checkout seguro da Cakto.</p><CheckoutAction/></>}
+    {enabled&&allowNew&&canPay&&<form ref={form} onSubmit={submit}>
      {state.status==="failed"&&<p role="status">Pagamento não concluído. Confira os dados ou escolha outro método.</p>}
      <fieldset disabled={busy}><legend>Como você quer pagar?</legend><div className={styles.methods}>{(Object.keys(labels) as Array<keyof typeof labels>).map(value=>{
       const Icon=value==="credit_card"?CreditCard:QrCode;

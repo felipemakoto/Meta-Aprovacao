@@ -42,7 +42,7 @@ async function render(route,pricing){
  const reads=[];
  const Page=loadTsx(route==='premium'?'../src/app/premium/page.tsx':'../src/app/cadastro/confirmado/page.tsx',{
   '@/lib/auth/user':{getVerifiedUser:async()=>user},
-  '@/lib/subscriptions/direct-config':{directCheckoutEnabled:()=>false},
+  '@/lib/subscriptions/direct-config':{directCheckoutNewPaymentsEnabled:()=>false},
   '@/lib/subscriptions/offer-source':{offerSource},
   '@/lib/data/subscriptions':{readSubscriptionPricing:async id=>{reads.push(id);return pricing;}},
   '@/lib/data/account-settings':{readPreferences:async()=>null},
