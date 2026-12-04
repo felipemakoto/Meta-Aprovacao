@@ -1,7 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { providerDirectResult } from "./direct-contract.ts";
 
 const events = new Set(["purchase_approved", "purchase_refused", "refund", "refund_requested", "chargeback", "subscription_created", "subscription_canceled", "subscription_renewed", "subscription_renewal_refused", "subscription_paused", "subscription_resumed", "subscription_late", "subscription_late_recovered"]);
 export type InboxEvent = { event: string; orderId: string; productId: string; offerId: string; status: string; subscriptionId: string | null; reference: string | null; paidAt: string | null; refundedAt: string | null; chargedbackAt: string | null; canceledAt: string | null };
+export type PixNotification = { orderId: string; productId: string; offerId: string; reference: string; orderedAt: string; code: string; expiresAt: string };
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("invalid_payload");
   return value as Record<string, unknown>;
@@ -46,6 +48,25 @@ export function inboxEvents(value: unknown, product: string, offers: string[]): 
   if (!applicable.length) throw Error("foreign_offer");
   return applicable;
 }
+
+function pixNotifications(value: Record<string, unknown>, product: string, offers: string[]): PixNotification[] {
+  const rows = Array.isArray(value.data) ? value.data : [value.data];
+  if (!rows.length || rows.length > 25) throw Error("invalid_payload");
+  return rows.flatMap(row => {
+    try {
+      const data = object(row);
+      const productId = id(object(data.product).id), offerId = id(object(data.offer).id);
+      if (productId !== product || !offers.includes(offerId) ||
+          data.status !== "waiting_payment" || data.offer_type !== "main" || data.currency !== "BRL" ||
+          (data.baseAmount !== 22.99 && data.baseAmount !== "22.99") ||
+          typeof data.sck !== "string" || !/^[a-f0-9]{64}$/.test(data.sck)) return [];
+      const pix = providerDirectResult({ ...data, amount: data.amount === 23.98 ? "23.98" : data.amount }, { method: "pix", productId, offerId });
+      const orderedAt = date(data.createdAt);
+      if (!orderedAt || !pix.qrCode?.startsWith("000201") || !pix.expiresAt || pix.expiresAt <= orderedAt) return [];
+      return [{ orderId: pix.orderId, productId, offerId, reference: data.sck, orderedAt, code: pix.qrCode, expiresAt: pix.expiresAt }];
+    } catch { return []; }
+  });
+}
 class HttpError extends Error { status: number; constructor(status: number) { super("webhook_rejected"); this.status = status; } }
 async function readBody(request: Request): Promise<Uint8Array> {
   const limit = 256 * 1024;
@@ -68,7 +89,7 @@ async function readBody(request: Request): Promise<Uint8Array> {
   } finally { clearTimeout(timer); void reader.cancel().catch(() => {}); }
 }
 export type WebhookDiagnostic = { status: number; reason: string; authentication?: ReturnType<typeof secretDiagnostic> };
-export function webhookHandler(deps: { config: () => { secret: string; product: string; offers: string[] }; save: (events: InboxEvent[]) => Promise<void>; diagnose?: (diagnostic: WebhookDiagnostic) => void }) {
+export function webhookHandler(deps: { config: () => { secret: string; product: string; offers: string[] }; save: (events: InboxEvent[]) => Promise<void>; savePix?: (events: PixNotification[]) => Promise<void>; diagnose?: (diagnostic: WebhookDiagnostic) => void }) {
   return async (request: Request) => {
     let authentication: ReturnType<typeof secretDiagnostic> | undefined;
     const reply = (status: number, reason: string) => {
@@ -87,6 +108,14 @@ export function webhookHandler(deps: { config: () => { secret: string; product: 
       try { parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw)); } catch { return reply(400, "invalid_json"); }
       authentication = secretDiagnostic(parsed, config.secret);
       if (!authentication.valid) return reply(401, authentication.reason);
+      const envelope = object(parsed);
+      if (envelope.event === "pix_gerado" && deps.savePix) {
+        if (Array.isArray(envelope.data) && (!envelope.data.length || envelope.data.length > 25)) return reply(200, "payload_ignored");
+        const notifications = pixNotifications(envelope, config.product, config.offers);
+        if (!notifications.length) return reply(200, "payload_ignored");
+        await deps.savePix(notifications);
+        return reply(200, "pix_notification_processed");
+      }
       let records: InboxEvent[];
       try { records = inboxEvents(parsed, config.product, config.offers); } catch (error) {
         // Acknowledge authenticated, inapplicable deliveries (including provider fixtures)

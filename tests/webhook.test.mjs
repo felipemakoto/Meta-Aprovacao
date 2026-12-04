@@ -67,6 +67,24 @@ test('eventos não utilizados e payloads autenticados inválidos são reconhecid
  }
 });
 
+test('Pix gerado entrega código e vencimento à mesma tentativa, sem passar pela aprovação',async()=>{
+ const orderId='10bb51bb-03be-473c-b4c5-3490765c4096';
+ const code='000201'+'1'.repeat(80);
+ const pix={...data,id:orderId,status:'waiting_payment',currency:'BRL',paymentMethod:'pix',offer_type:'main',
+  offer:{id:'offer',price:22.99},amount:23.98,baseAmount:22.99,createdAt:'2026-12-04T18:00:00Z',
+  pix:{qrCode:code,expirationDate:'2026-12-04 18:15:00+00:00'}};
+ const saved=[];
+ const handler=webhookHandler({config,save:()=>assert.fail('Pix gerado não aprova pagamento'),savePix:async events=>{saved.push(...events);}});
+ const send=(order,token=secret)=>handler(request(JSON.stringify({secret:token,event:'pix_gerado',data:order})));
+ assert.equal((await send(pix,'wrong')).status,401);
+ for(const diff of [{sck:null},{currency:'USD'},{amount:22.99},{product:{id:'another'}},{offer:{id:'another',price:22.99}},{status:'paid'},{paymentMethod:'pix_auto'}]){
+  assert.equal((await send({...pix,...diff})).status,200);
+ }
+ assert.deepEqual(saved,[]);
+ assert.equal((await send(pix)).status,200);
+ assert.deepEqual(saved,[{orderId,productId:'product',offerId:'offer',reference:pix.sck,orderedAt:'2026-12-04T18:00:00.000Z',code,expiresAt:'2026-12-04T18:15:00.000Z'}]);
+});
+
 test('lote V2 mantém o produto próprio e ignora adicionais estrangeiros',async()=>{
  let saved;const handler=webhookHandler({config,save:async events=>{saved=events;}});
  assert.equal((await handler(request(JSON.stringify({...payload,data:[data,{...data,product:{id:'foreign'}}]})))).status,200);

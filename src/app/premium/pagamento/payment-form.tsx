@@ -114,7 +114,7 @@ export default function PaymentForm({enabled,email,clientId,preview,allowNew=Boo
      </>}
      {!preview&&<>
      {enabled&&state.status==="unknown"&&state.canResume&&<button className={styles.primary} disabled={busy} onClick={()=>action("resume")}>{state.method==="pix"?"Tentar recuperar o código Pix":"Retomar a mesma tentativa"}</button>}
-     {state.status==="unknown"&&state.method==="pix"&&<p>O código não foi exibido aqui. Confira o e-mail da compra, inclusive o spam, para localizar o Pix da mesma tentativa. Se ele tiver vencido, atualize o status.</p>}
+     {state.status==="unknown"&&state.method==="pix"&&<p>O código aparece aqui assim que a Cakto o enviar. Você também pode conferir o e-mail da compra. Use o código da mesma tentativa.</p>}
      <button className={styles.secondary} disabled={busy} onClick={()=>action("refresh")}>{busy?"Consultando…":"Atualizar status"}</button>
      {state.method==="pix"&&state.status!=="paid"&&<>
       <Link className={styles.back} href="/dashboard">Sair do pagamento</Link>
