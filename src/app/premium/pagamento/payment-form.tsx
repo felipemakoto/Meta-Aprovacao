@@ -7,10 +7,10 @@ import CheckoutAction from "../checkout-action";
 import {prepareRisk,retainRisk,tokenizeCard,validCard} from "./card-sdk";
 import styles from "./payment.module.css";
 
-const labels:Record<DirectMethod,string>={pix_auto:"Pix Automático",pix:"Pix",credit_card:"Cartão"};
+const labels:Record<Exclude<DirectMethod,"pix_auto">,string>={pix:"Pix",credit_card:"Cartão"};
 export default function PaymentForm({enabled,email,clientId}:{enabled:boolean;email:string;clientId:string}){
  const router=useRouter(),lock=useRef(false),clock=useRef({server:0,local:0}),form=useRef<HTMLFormElement>(null);
- const [state,setState]=useState<DirectState|null>(null),[method,setMethod]=useState<DirectMethod>("pix_auto"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[remaining,setRemaining]=useState(0),[copied,setCopied]=useState(false);
+ const [state,setState]=useState<DirectState|null>(null),[method,setMethod]=useState<Exclude<DirectMethod,"pix_auto">>("pix"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[remaining,setRemaining]=useState(0),[copied,setCopied]=useState(false);
  const cardActive=enabled&&method==="credit_card"&&(state?.status==="empty"||state?.status==="failed");
  useEffect(()=>{
   if(!cardActive)return;let active=true;const risk=retainRisk(clientId);
@@ -92,8 +92,8 @@ export default function PaymentForm({enabled,email,clientId}:{enabled:boolean;em
     {!enabled&&canPay&&<><p>Conclua sua assinatura no checkout seguro da Cakto.</p><CheckoutAction/></>}
     {enabled&&canPay&&<form ref={form} onSubmit={submit}>
      {state.status==="failed"&&<p role="status">Pagamento não concluído. Confira os dados ou escolha outro método.</p>}
-     <fieldset disabled={busy}><legend>Como você quer pagar?</legend><div className={styles.methods}>{(Object.keys(labels) as DirectMethod[]).map(value=><label key={value} data-selected={method===value}><input type="radio" name="method" value={value} checked={method===value} onChange={()=>{setMethod(value);setError("");}}/>{labels[value]}</label>)}</div></fieldset>
-     <p>{method==="pix_auto"?"Autorize a renovação mensal no seu banco.":method==="pix"?"Pagamento da mensalidade atual. No Pix comum, siga as instruções da Cakto para renovar.":"Cobrança mensal no cartão, até o cancelamento. Os dados do cartão são enviados diretamente à Cakto."}</p>
+     <fieldset disabled={busy}><legend>Como você quer pagar?</legend><div className={styles.methods}>{(Object.keys(labels) as Array<keyof typeof labels>).map(value=><label key={value} data-selected={method===value}><input type="radio" name="method" value={value} checked={method===value} onChange={()=>{setMethod(value);setError("");}}/>{labels[value]}</label>)}</div></fieldset>
+     <p>{method==="pix"?"Pagamento da mensalidade atual. No Pix comum, siga as instruções da Cakto para renovar.":"Cobrança mensal no cartão, até o cancelamento. Os dados do cartão são enviados diretamente à Cakto."}</p>
      <fieldset disabled={busy} className={styles.fields}><legend>Dados de quem paga</legend>
       <label>Nome completo<input name="name" autoComplete="name" required minLength={3} maxLength={120}/></label>
       <label>Conta que receberá o Premium<input value={email} readOnly autoComplete="off"/></label>

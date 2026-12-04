@@ -66,6 +66,7 @@ test('HTTP exige sessÃ£o, origem exata, JSON limitado e nunca aceita identificaÃ
  let count=0;const empty={status:'empty',hasPremium:false,serverNow:new Date(now).toISOString()};
  const h=(enabled=true,user={id:'verified',email:'verified@example.invalid'})=>directHandlers({user:async()=>user,view:async()=>empty,execute:async(u,c)=>{count++;assert.equal(u.id,'verified');assert.ok(c.action);return empty;}},{enabled,origin:'https://meta-aprovacao.vercel.app',secure:true});
  const req=(body,headers={})=>new Request('https://meta-aprovacao.vercel.app/api/premium/payment',{method:'POST',headers:{origin:'https://meta-aprovacao.vercel.app','content-type':'application/json',...headers},body:JSON.stringify(body)});
+ assert.equal((await h().POST(req({...command,method:"pix_auto"}))).status,503);assert.equal(count,0);
  assert.equal((await h().POST(req(command,{origin:'https://evil.invalid'}))).status,403);assert.equal(count,0);
  assert.equal((await h(true,null).POST(req(command))).status,401);assert.equal((await h().POST(req({...command,email:'other@example.invalid'}))).status,400);
  assert.equal((await h().POST(req({...command,name:'a'.repeat(9000)}))).status,413);

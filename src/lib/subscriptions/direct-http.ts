@@ -10,7 +10,7 @@ export function directHandlers(deps:{user:()=>Promise<{id:string;email:string}|n
   async POST(r:Request){
    let allowed=false;try{const origin=new URL(settings.origin??"");allowed=!origin.username&&!origin.password&&origin.pathname==="/"&&!origin.search&&!origin.hash&&(!settings.secure||origin.protocol==="https:")&&r.headers.get("origin")===origin.origin;}catch{/* Deny malformed configured origin. */}
    if(!allowed||r.headers.get("sec-fetch-site")==="cross-site")return json({error:"invalid_origin"},403);
-   try{const user=await identity(r);if(r.headers.get("content-type")?.split(";")[0].trim()!=="application/json")throw Error("invalid_input");const command=parseDirectInput(await readAuthJson(r,8192));if(!settings.enabled&&command.action!=="refresh")throw Error("direct_unavailable");return json(await deps.execute(user,command));}catch(e){return failure(e);}
+   try{const user=await identity(r);if(r.headers.get("content-type")?.split(";")[0].trim()!=="application/json")throw Error("invalid_input");const command=parseDirectInput(await readAuthJson(r,8192));if(!settings.enabled&&command.action!=="refresh")throw Error("direct_unavailable");if(command.action==="create"&&command.method==="pix_auto")throw Error("direct_method_unavailable");return json(await deps.execute(user,command));}catch(e){return failure(e);}
   },
  };
 }
