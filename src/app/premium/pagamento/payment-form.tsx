@@ -97,7 +97,8 @@ export default function PaymentForm({enabled,email,clientId,preview,allowNew=Boo
     {state?.hasPremium&&<p role="status">Premium confirmado. Abrindo seus estudos…</p>}
     {pending&&<div className={styles.status}>
      <h3>{preview?`${labels[method]} de teste`:state.status==="paid"?"Pagamento recebido":state.qrCode?"Conclua no aplicativo do seu banco":state.status==="unknown"&&state.method==="pix"?"Aguardando confirmação da Cakto":"Conferindo seu pagamento"}</h3>
-     <p>{preview?"Confira o QR Code, o contador e o botão de copiar.":state.status==="paid"?"Estamos confirmando o acesso à sua conta.":state.qrCode?state.method==="pix_auto"?"Confira o valor e a autorização das cobranças mensais no banco. Autorizar o Pix Automático, por si só, não libera o Premium.":"Confira o valor e o destinatário antes de pagar.":"Não inicie outro pagamento enquanto verificamos esta tentativa."}</p>
+     <p>{preview?"Confira o QR Code, o contador e o botão de copiar.":state.status==="paid"?"Recebemos seu pagamento. A liberação do Premium na sua conta pode levar alguns minutos.":state.qrCode?state.method==="pix_auto"?"Confira o valor e a autorização das cobranças mensais no banco. Autorizar o Pix Automático, por si só, não libera o Premium.":"Confira o valor e o destinatário antes de pagar.":"Não inicie outro pagamento enquanto verificamos esta tentativa."}</p>
+     {state.status==="awaiting"&&state.method==="pix"&&<p>Depois de pagar, a confirmação pode levar alguns minutos. Aguarde antes de tentar pagar novamente.</p>}
      {pixDeadline&&<>
       {/* Locally generated QR; never loaded from a third-party image service. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

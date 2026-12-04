@@ -8,6 +8,13 @@ const order={id:orderId,product:{id:'product'},subscription:subId,type:'subscrip
 const subscription={id:subId,product:'product',offer:'offer',parent_order:orderId,orders:[orderId],status:'active',canceledAt:null,amount:'22.99',recurrence_period:30,quantity_recurrences:-1};
 const now=Date.parse('2026-10-06T14:00:00Z');
 const decision=(o=order,s=subscription,e=expected)=>firstPaymentDecision(o,s,e,now);
+
+test('Pix avulso confirma o primeiro período sem recorrências programadas',()=>{
+ const manual={...subscription,quantity_recurrences:0};
+ assert.equal(decision({...order,paymentMethod:'pix'},manual).verified,true);
+ assert.equal(decision({...order,paymentMethod:'credit_card'},manual).verified,false);
+ assert.equal(decision({...order,paymentMethod:'pix',subscription_period:2},manual).verified,false);
+});
 test('apenas pagamento consultado, vinculado e integral produz evidência comercial mínima',()=>{
  assert.equal(decision().verified,true);assert.doesNotMatch(JSON.stringify(decision()),/private|customer|secret|reference|@/);
  const regular={...expected,firstPriceCents:2299};

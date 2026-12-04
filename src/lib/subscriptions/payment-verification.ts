@@ -20,7 +20,11 @@ export function firstPaymentDecision(orderValue: unknown, subscriptionValue: unk
     if (order.id !== expected.orderId || record(order.product).id !== expected.productId || sub.product !== expected.productId ||
       sub.offer !== expected.offerId || order.subscription !== sub.id || sub.parent_order !== expected.orderId ||
       !Array.isArray(sub.orders) || !sub.orders.includes(expected.orderId)) return reject("identity_mismatch");
-    if (order.type !== "subscription" || order.offer_type !== "main" || order.subscription_period !== 1 || sub.recurrence_period !== 30 || sub.quantity_recurrences !== -1) return reject("not_first_subscription_payment");
+    // Cakto returns zero scheduled recurrences for a manually renewed Pix.
+    // This check verifies only the paid first period.
+    const supportedRecurrence = sub.quantity_recurrences === -1 ||
+      (order.paymentMethod === "pix" && sub.quantity_recurrences === 0);
+    if (order.type !== "subscription" || order.offer_type !== "main" || order.subscription_period !== 1 || sub.recurrence_period !== 30 || !supportedRecurrence) return reject("not_first_subscription_payment");
     if (order.status !== "paid" || order.refundedAt !== null || order.chargedbackAt !== null ||
       order.canceledAt !== null) return reject("not_paid_or_reversed");
     if (order.sck !== expected.reference) return reject("reference_mismatch");
