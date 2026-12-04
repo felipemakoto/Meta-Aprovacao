@@ -15,6 +15,6 @@ export function directCheckoutService(){
  const api=caktoDirectApi(process.env);
  return directService({rpc,access:async user=>parseSubscriptionAccess(await readSubscriptionAccess(user)),intent:createCheckoutIntent,
   offer:()=>configuredCheckout(process.env,new Date()),validate:api.validateOffer,create:api.create,
-  order:api.order,
+  order:api.order,findPixOrder:api.findPixOrder,
   qr:code=>QRCode.toDataURL(code,{width:320,margin:4,errorCorrectionLevel:"M"}),secret:process.env.CAKTO_CLIENT_SECRET??"",now:Date.now});
 }

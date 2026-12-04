@@ -96,7 +96,7 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
     {!state&&<p role="status">Consultando seu pagamento…</p>}
     {state?.hasPremium&&<p role="status">Premium confirmado. Abrindo seus estudos…</p>}
     {pending&&<div className={styles.status}>
-     <h3>{preview?`${labels[method]} de teste`:state.status==="paid"?"Pagamento recebido":state.qrCode?"Conclua no aplicativo do seu banco":"Conferindo seu pagamento"}</h3>
+     <h3>{preview?`${labels[method]} de teste`:state.status==="paid"?"Pagamento recebido":state.qrCode?"Conclua no aplicativo do seu banco":state.status==="unknown"&&state.method==="pix"?"Aguardando confirmação da Cakto":"Conferindo seu pagamento"}</h3>
      <p>{preview?"Confira o QR Code, o contador e o botão de copiar.":state.status==="paid"?"Estamos confirmando o acesso à sua conta.":state.qrCode?state.method==="pix_auto"?"Confira o valor e a autorização das cobranças mensais no banco. Autorizar o Pix Automático, por si só, não libera o Premium.":"Confira o valor e o destinatário antes de pagar.":"Não inicie outro pagamento enquanto verificamos esta tentativa."}</p>
      {pixDeadline&&<>
       {/* Locally generated QR; never loaded from a third-party image service. */}
@@ -114,6 +114,7 @@ export default function PaymentForm({enabled,email,clientId,preview}:{enabled:bo
      </>}
      {!preview&&<>
      {enabled&&state.status==="unknown"&&state.canResume&&<button className={styles.primary} disabled={busy} onClick={()=>action("resume")}>{state.method==="pix"?"Tentar recuperar o código Pix":"Retomar a mesma tentativa"}</button>}
+     {state.status==="unknown"&&state.method==="pix"&&!state.canResume&&<p>O código Pix desta tentativa está indisponível. Atualize o status para consultar a Cakto. Se continuar pendente, o suporte pode verificar o pedido.</p>}
      <button className={styles.secondary} disabled={busy} onClick={()=>action("refresh")}>{busy?"Consultando…":"Atualizar status"}</button>
      {state.method==="pix"&&state.status!=="paid"&&<>
       <Link className={styles.back} href="/dashboard">Sair do pagamento</Link>

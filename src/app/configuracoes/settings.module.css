@@ -140,3 +140,18 @@
 .page .premiumFields{display:grid;gap:24px;min-width:0;margin:0;padding:0;border:0;}.premiumFields:disabled input,.premiumFields:disabled select{opacity:.55;cursor:not-allowed;}.premiumFields:disabled button{cursor:not-allowed;}
 
 .premiumGroup{min-width:0;}.premiumContent{display:grid;gap:24px;min-width:0;}.premiumGroupLocked{display:grid;align-items:center;isolation:isolate;border:1px solid var(--home-line);border-radius:18px;padding:24px;background:var(--home-canvas);}.premiumGroupLocked>.premiumFields,.premiumNotice{grid-area:1 / 1;min-width:0;}.premiumGroupLocked>.premiumFields{min-height:240px;display:flex;align-items:center;}.premiumGroupLocked .premiumContent{width:100%;opacity:.2;filter:grayscale(1);pointer-events:none;user-select:none;}.premiumGroupLocked .premiumContent input{opacity:1;}.premiumNotice{z-index:1;justify-self:center;display:grid;justify-items:center;text-align:center;gap:16px;max-width:100%;padding:24px 28px;border:1px solid var(--home-line);border-radius:16px;background:var(--home-paper);}.premiumNotice h3{font-size:clamp(22px,4vw,28px);font-weight:700;line-height:1.2;letter-spacing:-.03em;margin:0;}.lockIcon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--home-sage);color:var(--home-accent,var(--home-green));}.page .premiumCta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:28px;background:var(--home-green);color:#fff;text-decoration:none;font-weight:650;}.page .premiumCta:hover{background:var(--home-green-hover);}.page .premiumCta:focus-visible{outline:3px solid var(--home-accent,var(--home-green));outline-offset:4px;}@media(max-width:500px){.premiumGroupLocked{padding:16px;}.premiumNotice{padding:22px 18px;gap:14px;}.page .premiumCta{width:100%;}}
+.panel .danger {
+  display: grid;
+  gap: 16px;
+  margin-top: 4px;
+  padding: clamp(14px, 3vw, 20px);
+  border: 1px solid var(--home-line);
+  border-radius: 14px;
+}
+.dangerCopy { display: flex; align-items: flex-start; gap: 12px; }
+.dangerIcon { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--home-error, #a32d2d); background: color-mix(in srgb, currentColor 10%, transparent); }
+.danger h3 { margin: 0 0 4px; font-size: 18px; }
+.panel .danger p { margin: 0; font-size: .9375rem; color: var(--home-muted); }
+.dangerActions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--home-line); }
+.danger button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
+@media (max-width: 540px) { .dangerActions button { width: 100%; } }

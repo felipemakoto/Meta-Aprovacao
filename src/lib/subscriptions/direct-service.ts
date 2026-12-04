@@ -6,7 +6,7 @@ import {CaktoReadError} from "./cakto-api.ts";
 import type {CheckoutOffer} from "./checkout-contract.ts";
 type Attempt={id:string;reference:string;method:DirectMethod;state:Exclude<DirectState["status"],"empty">;payload:string|null;payload_hash:string;order_id:string|null;qr_code:string|null;qr_expires_at:string|null;created_at:string;intent_expires_at?:string};
 type User={id:string;email:string};
-type Dependencies={rpc:(name:string,args:Record<string,unknown>)=>Promise<unknown>;access:(user:string)=>Promise<{hasPremium:boolean}>;intent:(user:string,offer:CheckoutOffer)=>Promise<unknown>;offer:()=>CheckoutOffer;validate:(offer:CheckoutOffer,method:DirectMethod)=>Promise<void>;create:(payload:unknown,key:string)=>Promise<unknown>;order:(id:string)=>Promise<Record<string,unknown>>;qr:(code:string)=>Promise<string>;secret:string;now:()=>number};
+type Dependencies={rpc:(name:string,args:Record<string,unknown>)=>Promise<unknown>;access:(user:string)=>Promise<{hasPremium:boolean}>;intent:(user:string,offer:CheckoutOffer)=>Promise<unknown>;offer:()=>CheckoutOffer;validate:(offer:CheckoutOffer,method:DirectMethod)=>Promise<void>;create:(payload:unknown,key:string)=>Promise<unknown>;order:(id:string)=>Promise<Record<string,unknown>>;findPixOrder:(product:string,reference:string,createdAt:string)=>Promise<string|null>;qr:(code:string)=>Promise<string>;secret:string;now:()=>number};
 export function directService(deps:Dependencies){
  const read=async(user:string)=>(await deps.rpc("read_direct_checkout",{p_user_id:user})) as Attempt|null;
  async function view(user:string):Promise<DirectState>{
@@ -27,11 +27,15 @@ export function directService(deps:Dependencies){
   }
   const existing=await read(user.id);
   if(input.action==="refresh"){
-   if(existing?.order_id&&["awaiting","paid"].includes(existing.state)){
+   const unknownPix=existing?.state==="unknown"&&existing.method==="pix";
+   if(existing&&(unknownPix||(existing.order_id&&["awaiting","paid"].includes(existing.state)))){
     const offer=deps.offer();
     if(!await deps.rpc("claim_direct_refresh",{p_user_id:user.id,p_id:existing.id}))return view(user.id);
-    const order=await deps.order(existing.order_id),state=directOrderState(order,{id:existing.order_id,reference:existing.reference,product:offer.productId});
-    if(state)await deps.rpc("refresh_direct_checkout",{p_user_id:user.id,p_id:existing.id,p_order:existing.order_id,p_state:state});
+    const orderId=existing.order_id??await deps.findPixOrder(offer.productId,existing.reference,existing.created_at);
+    if(!orderId)return view(user.id);
+    const order=await deps.order(orderId);
+    const state=directOrderState(order,{id:orderId,reference:existing.reference,product:offer.productId});
+    if(state)await deps.rpc("refresh_direct_checkout",{p_user_id:user.id,p_id:existing.id,p_order:orderId,p_state:state});
    }
    return view(user.id);
   }
