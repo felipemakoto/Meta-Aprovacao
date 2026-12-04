@@ -29,9 +29,9 @@ test('resposta financeira divergente nunca é aprovada e QR não libera acesso',
  for(const changed of [{amount:'22.99'},{amount:23.98},{currency:'USD'},{product:{id:'other'}},{offer:{id:'other',price:'22.99'}},{paymentMethod:'credit_card'},{status:'unknown'},{pix:{...response.pix,expirationDate:'bad'}}])assert.throws(()=>providerDirectResult({...response,...changed},expected));
  assert.equal(providerDirectResult({...response,status:'paid'},expected).status,'paid');
 });
-function fixture({reject,hasPremium=false,validateError}={}){
+function fixture({reject,hasPremium=false,validateError,offerError}={}){
  let row=null,calls=0,body,keys=[],writes=[],reads=0;
- const deps={now:()=>now,secret,offer:()=>offer,access:async()=>({hasPremium}),validate:async()=>{if(validateError)throw Error(validateError);},intent:async()=>({reference}),qr:async()=> 'data:image/png;base64,fixture',order:async()=>{reads++;return {id:order,sck:reference,product:{id:'product'},status:'paid'};},
+ const deps={now:()=>now,secret,offer:()=>{if(offerError)throw Error(offerError);return offer;},access:async()=>({hasPremium}),validate:async()=>{if(validateError)throw Error(validateError);},intent:async()=>({reference}),qr:async()=> 'data:image/png;base64,fixture',order:async()=>{reads++;return {id:order,sck:reference,product:{id:'product'},status:'paid'};},
   rpc:async(name,args)=>{
    writes.push(name);
    if(name==='read_direct_checkout')return row;
@@ -57,6 +57,16 @@ test('timeout mantém tentativa bloqueada; retomada usa exatamente o mesmo corpo
 });
 test('Premium já ativo bloqueia compra antes de acessar a API financeira',async()=>{
  const f=fixture({hasPremium:true});await assert.rejects(f.api.execute(f.user,command),/already_premium/);assert.equal(f.calls,0);assert.equal((await f.api.view(f.user.id)).status,'complete');
+});
+test('atualizar status retorna Premium confirmado mesmo se o webhook vencer a consulta',async()=>{
+ const f=fixture({hasPremium:true});
+ assert.equal((await f.api.execute(f.user,{action:'refresh'})).status,'complete');
+ assert.equal(f.calls,0);
+});
+test('atualizar status sem pedido não depende da oferta de novas compras',async()=>{
+ const f=fixture({offerError:'configuration_unavailable'});
+ assert.equal((await f.api.execute(f.user,{action:'refresh'})).status,'empty');
+ assert.equal(f.calls,0);
 });
 test('taxas divergentes bloqueiam antes da intenção, reserva e envio financeiro',async()=>{
  const f=fixture({validateError:'direct_fees_changed'});await assert.rejects(f.api.execute(f.user,command),/direct_fees_changed/);

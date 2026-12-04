@@ -3,6 +3,17 @@ import {useEffect,useRef} from "react";
 import {trackCheckout} from "./checkout-events";
 import { analyticsChoiceKey, parseAnalyticsChoice } from "@/lib/analytics";
 import type { OfferSource } from "@/lib/subscriptions/offer-source";
+import { recordRetentionEvent } from "@/lib/retention-events";
+
+export function PaymentPageObserver() {
+  useEffect(() => {
+    const record = () => recordRetentionEvent("checkout_payment_page");
+    record();
+    window.addEventListener("meta:analytics-consent", record);
+    return () => window.removeEventListener("meta:analytics-consent", record);
+  }, []);
+  return null;
+}
 
 export default function CheckoutObserver({ source = null }: { source?: OfferSource | null } = {}) {
   useEffect(() => {

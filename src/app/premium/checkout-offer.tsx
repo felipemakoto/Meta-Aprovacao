@@ -12,7 +12,7 @@ import type { OfferSource } from "@/lib/subscriptions/offer-source";
 const diagnosticCopy = {
   reviews: {
     title: "Revise os assuntos do seu diagnóstico",
-    description: "No Premium, você pode retomar seus erros com flashcards e rever cada cartão em intervalos que se adaptam à sua dificuldade.",
+    description: "Revise seus erros com flashcards que se adaptam à sua dificuldade.",
   },
   realistic: {
     title: "Pratique no ritmo da sua prova",
@@ -37,20 +37,33 @@ export default function CheckoutOffer({preview=false,integrated=false,source=nul
     : null;
   return <main className={styles.checkout} data-checkout-variant={checkoutVariant}>
     {!preview&&<CheckoutObserver source={source}/>}
-    <header className={styles.heading}><h1>{context?.title ?? "Mais prática. Mais direção."}</h1><p>{context?.description ?? "Questões sem limite diário, simulados e um plano para organizar sua preparação para ETEC e IF."}</p></header>
+    <header className={styles.heading}>
+      <h1>{context?.title ?? "Mais prática. Mais direção."}</h1>
+      <p>{context?.description ?? "Questões sem limite diário, simulados e um plano para organizar sua preparação para ETEC e IF."}</p>
+    </header>
     <div className={styles.layout}>
       <aside className={styles.summary} aria-labelledby="payment-title" id="resumo">
-        <h2 id="payment-title">Meta Aprovação Premium</h2>
-        <p className={styles.price}>{money(premiumMonthlyTotal)}<span>por mês, desde a primeira cobrança</span></p>
-        <p className={styles.renewal}>Renovação mensal até o cancelamento.</p>
-        <p className={styles.paymentMethod}><CreditCard size={18} aria-hidden="true"/>Pix e cartão pela Cakto</p>
-        <p className={styles.responsible}>Menores de idade devem assinar com um responsável.</p>
-        {checkoutEnabled&&!preview?<CheckoutAction mobileSummary total={money(premiumMonthlyTotal)} integrated={integrated}/>:<button className={styles.disabled} disabled>{preview?"Contratação indisponível na prévia":"Premium em breve"}</button>}
-        <Link className={styles.continueFree} href={preview ? "/dashboard/preview" : "/dashboard"}>Continuar no Gratuito <ArrowRight size={17} aria-hidden="true"/></Link>
+        <div className={styles.plan}>
+          <div className={styles.planPrice}>
+            <h2 id="payment-title">Meta Aprovação Premium</h2>
+            <p className={styles.price}>{money(premiumMonthlyTotal)}<span>por mês</span></p>
+            <p className={styles.billing}>Renovação mensal até o cancelamento.</p>
+          </div>
+          <div className={styles.planActions}>
+            <p className={styles.paymentMethod}><CreditCard size={18} aria-hidden="true"/>Pix e cartão pela Cakto</p>
+            <p className={styles.responsible}>Menor de idade? Assine com um responsável.</p>
+            {preview ? (
+              <Link className={styles.previewCheckout} href="/premium/pagamento/preview">Ver contratação <ArrowRight size={18} aria-hidden="true"/></Link>
+            ) : checkoutEnabled ? (
+              <CheckoutAction mobileSummary total={money(premiumMonthlyTotal)} integrated={integrated}/>
+            ) : <button className={styles.disabled} disabled>Premium em breve</button>}
+            <Link className={styles.continueFree} href={preview ? "/dashboard/preview" : "/dashboard"}>Continuar no Gratuito <ArrowRight size={17} aria-hidden="true"/></Link>
+          </div>
+        </div>
         <details className={`${styles.resources} ${styles.faq}`} data-checkout-faq="subscription">
           <summary>Dúvidas sobre a assinatura <ChevronDown size={18} aria-hidden="true"/></summary>
           <div className={styles.resourceContent}>
-          <details data-checkout-faq="renewal"><summary>Como funciona a renovação?</summary><p>O plano é mensal. No cartão, a renovação usa a autorização dada no checkout. No Pix comum, siga as instruções de renovação da Cakto. O acesso acompanha os pagamentos confirmados.</p></details>
+          <details data-checkout-faq="renewal"><summary>Como funciona a renovação?</summary><p>O valor informado vale desde a primeira cobrança. No cartão, a renovação usa a autorização dada no checkout. No Pix, siga as instruções da Cakto para renovar. O acesso acompanha os pagamentos confirmados.</p></details>
           <details data-checkout-faq="cancel"><summary>Como cancelo a assinatura?</summary><p>Solicite o cancelamento de futuras renovações pelo <Link href="/suporte">suporte da Meta Aprovação</Link>, informando o e-mail da compra e a referência do pedido. Cancelamento e reembolso são pedidos diferentes. Consulte as condições nos <Link href="/termos">termos de uso</Link>.</p></details>
           <details data-checkout-faq="access"><summary>Quando o Premium é liberado?</summary><p>Após a confirmação e vinculação do pagamento à sua conta. Use na Cakto o mesmo e-mail da Meta Aprovação. Se já pagou e o acesso ainda não apareceu, fale com o suporte antes de pagar novamente.</p></details>
           <details data-checkout-faq="refund"><summary>E se eu precisar de reembolso?</summary><p>Fale com o <Link href="/suporte">suporte</Link> usando o e-mail da compra e a referência do pedido. Consulte as condições nos <Link href="/termos">termos de uso</Link>.</p></details>

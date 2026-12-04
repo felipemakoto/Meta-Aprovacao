@@ -1,0 +1,182 @@
+[
+  {
+    "id": "a1157000-0000-4000-8000-000000000001",
+    "position": 1,
+    "subject": "matematica",
+    "topic": "Leitura de gráficos",
+    "difficulty": "easy",
+    "targetExam": "both",
+    "statement": "Quantos livros a turma pegou emprestado a mais na quarta-feira do que na segunda-feira?\n\nDados da figura: Empréstimos da turma. Segunda: 6. Terça: 8. Quarta: 10.",
+    "options": [
+      "4 livros",
+      "2 livros",
+      "6 livros",
+      "3 livros",
+      "8 livros"
+    ],
+    "correctAnswer": "A",
+    "explanation": "A diferença é 10 − 6 = 4 livros."
+  },
+  {
+    "id": "aa530000-0000-4000-8000-000000000002",
+    "position": 2,
+    "subject": "matematica",
+    "topic": "Equação do primeiro grau",
+    "difficulty": "medium",
+    "targetExam": "both",
+    "statement": "Uma turma organiza uma visita técnica. O aluguel do ônibus custa R$ 240,00, independentemente do número de participantes, e o ingresso custa R$ 12,00 por aluno. O custo total, incluindo apenas ônibus e ingressos, será de R$ 720,00. Quantos alunos participarão da visita?",
+    "options": [
+      "20 alunos",
+      "30 alunos",
+      "40 alunos",
+      "60 alunos",
+      "80 alunos"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Se n é o número de alunos, 240 + 12n = 720. Subtraindo o custo fixo, restam R$ 480,00 para ingressos. Assim, n = 480 ÷ 12 = 40 alunos. Conferindo: 240 + 12 × 40 = 720."
+  },
+  {
+    "id": "aa530000-0000-4000-8000-000000000003",
+    "position": 3,
+    "subject": "portugues",
+    "topic": "Interpretação de texto",
+    "difficulty": "easy",
+    "targetExam": "both",
+    "statement": "Leia o aviso da escola:\n\n“A partir deste mês, às quartas-feiras, a biblioteca fechará às 19h, duas horas mais tarde que nos outros dias. A mudança atende ao pedido de alunos que têm aulas à tarde e querem consultar livros depois das aulas.”\n\nSegundo o aviso, qual é a principal finalidade da mudança?",
+    "options": [
+      "Concentrar os empréstimos de livros nos outros dias da semana.",
+      "Substituir as aulas da tarde por atividades na biblioteca.",
+      "Abrir a biblioteca duas horas mais cedo nas quartas-feiras.",
+      "Permitir a consulta de livros após as aulas da tarde.",
+      "Reservar o atendimento das quartas-feiras aos professores."
+    ],
+    "correctAnswer": "D",
+    "explanation": "O aviso relaciona a ampliação do horário ao pedido dos alunos que têm aulas à tarde. O objetivo é permitir que eles consultem livros depois das aulas. Não há informação de mudança nas aulas ou de atendimento exclusivo."
+  },
+  {
+    "id": "aa530000-0000-4000-8000-000000000004",
+    "position": 4,
+    "subject": "portugues",
+    "topic": "Relações de sentido",
+    "difficulty": "medium",
+    "targetExam": "both",
+    "statement": "Leia o trecho:\n\n“Embora a viagem de ônibus fosse curta, Júlia sempre levava um livro. Entre uma parada e outra, lia algumas páginas. No fim do mês, percebeu que aquelas leituras breves já somavam uma história inteira.”\n\nNa primeira frase, a palavra “embora” introduz uma ideia de:",
+    "options": [
+      "Concessão: a curta duração da viagem não impedia a leitura.",
+      "Causa: a viagem era curta porque Júlia levava um livro.",
+      "Condição: Júlia só viajava quando podia levar um livro.",
+      "Consequência: levar um livro tornava a viagem mais curta.",
+      "Finalidade: a viagem era feita para que Júlia pudesse ler."
+    ],
+    "correctAnswer": "A",
+    "explanation": "“Embora” introduz uma concessão: um fato que poderia dificultar outro não o impede. Apesar de a viagem ser curta, Júlia mantinha o hábito de levar um livro e ler. A duração da viagem não é causa, finalidade ou consequência da leitura."
+  },
+  {
+    "id": "a1157000-0000-4000-8000-000000000201",
+    "position": 5,
+    "subject": "ciencias",
+    "topic": "Evaporação",
+    "difficulty": "easy",
+    "targetExam": "etec",
+    "statement": "A quantidade inicial de água e o tempo foram iguais nos três recipientes. Qual condição favoreceu a maior perda de água?\n\nDados da figura: Experimento Arara. Ao vento: 11 mL restantes. Sem vento: 21 mL restantes. Tampado: 26 mL restantes.",
+    "options": [
+      "Ao vento.",
+      "Sem vento.",
+      "Tampado.",
+      "Todas tiveram a mesma perda.",
+      "As duas condições abertas tiveram a mesma perda."
+    ],
+    "correctAnswer": "A",
+    "explanation": "Como o recipiente ao vento ficou com menos água, foi o que perdeu mais."
+  },
+  {
+    "id": "aa530000-0000-4000-8000-000000000006",
+    "position": 6,
+    "subject": "ciencias",
+    "topic": "Equilíbrio da cadeia alimentar",
+    "difficulty": "medium",
+    "targetExam": "etec",
+    "statement": "Em uma área de campo, foi registrada a cadeia alimentar capim → gafanhoto → sapo → cobra. As setas indicam a passagem de alimento para o consumidor. Após uma queda na população de cobras, qual tendência é esperada em uma primeira resposta das populações, considerando apenas as relações alimentares representadas?",
+    "options": [
+      "Redução dos sapos e dos gafanhotos.",
+      "Aumento dos sapos e redução dos gafanhotos.",
+      "Aumento dos sapos e dos gafanhotos.",
+      "Redução dos sapos e aumento dos gafanhotos.",
+      "Manutenção dos sapos e aumento dos gafanhotos."
+    ],
+    "correctAnswer": "B",
+    "explanation": "Com menos cobras, a pressão de predação sobre os sapos diminui. O aumento dos sapos pode intensificar o consumo de gafanhotos e reduzir essa população. Trata-se de uma tendência inicial no modelo simplificado apresentado, não de uma previsão que ignore outros fatores de um ecossistema real."
+  },
+  {
+    "id": "aa530000-0000-4000-8000-000000000007",
+    "position": 7,
+    "subject": "historia",
+    "topic": "Análise de fontes históricas",
+    "difficulty": "easy",
+    "targetExam": "etec",
+    "statement": "Para estudar uma praça, uma turma comparou duas fotografias do mesmo local. Na imagem de 1920, aparecem uma via de terra e charretes. Na imagem atual, aparecem pavimentação e ônibus. Qual conclusão pode ser sustentada apenas pelos elementos visíveis nessas fotografias?",
+    "options": [
+      "Todos os moradores da cidade usavam charretes em 1920.",
+      "A chegada dos ônibus foi a única causa do crescimento da cidade.",
+      "O espaço registrado apresenta mudanças no transporte e na pavimentação.",
+      "Toda a população passou a ter renda maior no período entre as imagens.",
+      "Nenhuma rua da cidade era pavimentada quando a primeira foto foi feita."
+    ],
+    "correctAnswer": "C",
+    "explanation": "As duas imagens permitem observar mudanças no transporte e na pavimentação daquele espaço. Elas não bastam para concluir como vivia toda a população, determinar sua renda ou estabelecer uma causa única para o crescimento da cidade."
+  },
+  {
+    "id": "aa530000-0000-4000-8000-000000000008",
+    "position": 8,
+    "subject": "historia",
+    "topic": "Economia açucareira colonial",
+    "difficulty": "medium",
+    "targetExam": "etec",
+    "statement": "Em muitos engenhos do Nordeste colonial, a cana-de-açúcar era cultivada em grandes propriedades. A produção utilizava amplamente trabalho de pessoas escravizadas e parte importante do açúcar era vendida para a Europa. A organização econômica descrita favorecia:",
+    "options": [
+      "A distribuição da terra em pequenas propriedades de trabalhadores livres.",
+      "A produção de alimentos diversificados destinada principalmente aos moradores locais.",
+      "A remuneração salarial como principal forma de trabalho nos engenhos.",
+      "A concentração da terra e a produção voltada ao mercado externo.",
+      "A independência da produção açucareira em relação ao comércio com a Europa."
+    ],
+    "correctAnswer": "D",
+    "explanation": "Grandes propriedades favoreciam a concentração da terra. A exportação de açúcar vinculava a produção ao mercado externo. O trabalho escravizado era parte central dessa estrutura, que não se baseava na distribuição da terra, no predomínio do salário ou na independência do comércio europeu."
+  },
+  {
+    "id": "a1157000-0000-4000-8000-000000000401",
+    "position": 9,
+    "subject": "geografia",
+    "topic": "Escala cartográfica",
+    "difficulty": "easy",
+    "targetExam": "etec",
+    "statement": "Quantos metros separam os dois pontos em linha reta?\n\nDados da figura: Mapa esquemático de Arara. Escala: 1 cm representa 100 m. Distância no mapa: 3 cm.",
+    "options": [
+      "300 m",
+      "100 m",
+      "500 m",
+      "200 m",
+      "700 m"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Cada centímetro representa 100 m: 3 × 100 = 300 m."
+  },
+  {
+    "id": "aa530000-0000-4000-8000-000000000010",
+    "position": 10,
+    "subject": "geografia",
+    "topic": "Urbanização e escoamento",
+    "difficulty": "medium",
+    "targetExam": "etec",
+    "statement": "Dois bairros com declividade semelhante receberam a mesma quantidade de chuva. O bairro A possui praças e áreas de solo exposto. No bairro B, predominam asfalto e construções, e foi observado maior escoamento de água pela superfície. Qual relação entre ocupação do solo e água explica melhor essa diferença?",
+    "options": [
+      "A vegetação do bairro A impede qualquer escoamento superficial.",
+      "O asfalto do bairro B permite maior infiltração que o solo exposto.",
+      "A impermeabilização do bairro B reduz a água que escoa pela superfície.",
+      "O maior escoamento prova que a quantidade de chuva foi maior no bairro B.",
+      "A menor infiltração no bairro B favorece o escoamento superficial."
+    ],
+    "correctAnswer": "E",
+    "explanation": "Asfalto e construções impermeabilizam parte do solo, reduzindo a infiltração e favorecendo o escoamento superficial. A comparação informa chuva igual e declividade semelhante. Vegetação e solo exposto podem favorecer a infiltração, mas não eliminam todo escoamento."
+  }
+]

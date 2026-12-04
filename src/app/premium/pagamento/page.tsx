@@ -5,6 +5,7 @@ import {parseSubscriptionPricing} from "@/lib/subscriptions/contract";
 import {directCheckoutEnabled} from "@/lib/subscriptions/direct-config";
 import StudyShell from "@/app/study-shell";
 import PaymentForm from "./payment-form";
+import { PaymentPageObserver } from "../checkout-observer";
 export const dynamic="force-dynamic";
 export const metadata={title:"Pagamento Premium | Meta Aprovação",robots:{index:false,follow:false}};
 export default async function Page(){
@@ -13,5 +14,5 @@ export default async function Page(){
  if(access?.hasPremium)redirect("/premium/estudos");
  const verified=!!access;
  const enabled=verified&&directCheckoutEnabled();
- return <StudyShell focus plain><PaymentForm enabled={enabled} email={user.email} clientId={enabled?process.env.CAKTO_CLIENT_ID??"":""}/></StudyShell>;
+ return <StudyShell focus plain>{enabled&&<PaymentPageObserver/>}<PaymentForm enabled={enabled} email={user.email} clientId={enabled?process.env.CAKTO_CLIENT_ID??"":""}/></StudyShell>;
 }

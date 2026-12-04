@@ -2,11 +2,12 @@
 
 import { useState, type Ref } from "react";
 import styles from "./study.module.css";
+import QuestionFigure, { questionPrompt } from "../../quiz/question-figure";
 
 const letters = "ABCDE";
 
 export default function StudyFlashcard({ card, subject, remaining, disabled, buttonRef, onRevealChange }: {
-  card: { statement: string; options: readonly string[]; answer: string; explanation: string; topic: string };
+  card: { id?: string; statement: string; options: readonly string[]; answer: string; explanation: string; topic: string };
   subject: string;
   remaining?: number;
   disabled?: boolean;
@@ -34,7 +35,8 @@ export default function StudyFlashcard({ card, subject, remaining, disabled, but
           <span className={styles.cardHint}>Toque para voltar à pergunta</span>
         </> : <>
           <strong className={styles.cardLabel}>Pergunta</strong>
-          <span className={styles.cardStatement}>{card.statement}</span>
+          <span className={styles.cardStatement}>{questionPrompt(card)}</span>
+          <QuestionFigure question={card} compact/>
           <span className={styles.cardChoices}>{card.options.map((option, index) =>
             <span key={index}><b>{letters[index]}</b><span>{option}</span></span>
           )}</span>

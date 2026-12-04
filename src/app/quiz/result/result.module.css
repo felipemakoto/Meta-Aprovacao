@@ -66,34 +66,66 @@
 
 .diagnosticScore {
   display: grid;
-  gap: 10px;
+  gap: 14px;
   margin-top: 18px;
   padding: 17px 18px;
   border-radius: 12px;
   background: var(--home-sage, var(--control-hover));
 }
-.diagnosticScore > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.diagnosticScoreLabel { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.diagnosticScoreLabel span { color: var(--home-muted, var(--color-text-secondary)); font-size: 15px; }
 .diagnosticScore strong { font-size: clamp(32px, 6vw, 42px); font-variant-numeric: tabular-nums; line-height: 1; }
-.diagnosticScore meter { display: block; width: 100%; height: 10px; border-radius: 99px; background: var(--home-line, var(--color-divider)); }
-.diagnosticScore meter::-webkit-meter-bar { border: 0; border-radius: 99px; background: var(--home-line, var(--color-divider)); }
-.diagnosticScore meter::-webkit-meter-optimum-value { border-radius: 99px; background: var(--home-accent, var(--home-green, var(--color-action))); }
-.diagnosticScore meter::-moz-meter-bar { border-radius: 99px; background: var(--home-accent, var(--home-green, var(--color-action))); }
+.diagnosticTrack {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--home-line, var(--color-divider));
+}
+.diagnosticTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #207335, #32934d);
+}
 .diagnosticAnswers { margin-top: 26px; }
 .focusTopics { gap: 0; }
 .focusTopics li { padding: 10px 0; }
 .focusTopics li + li { border-top: 1px solid var(--home-line, var(--color-divider)); }
-.diagnosticDisclosure { border-top: 1px solid var(--home-line, var(--color-divider)); }
-.diagnosticDisclosure:last-child { border-bottom: 1px solid var(--home-line, var(--color-divider)); }
-.diagnosticDisclosure summary { min-height: 48px; padding: 12px 2px; font-weight: 650; cursor: pointer; }
-.diagnosticDisclosure summary span { color: var(--color-text-secondary); font-weight: 500; margin-inline-start: 5px; }
-.diagnosticDisclosure summary:hover { color: var(--home-accent, var(--color-action)); }
-.diagnosticResolution { padding: 0 12px 16px; overflow-wrap: anywhere; }
+.diagnosticDisclosure { margin-top: 8px; border: 1px solid var(--home-line, var(--color-divider)); border-radius: 12px; background: var(--home-paper, var(--control-surface)); }
+.diagnosticDisclosure > summary { display: grid; grid-template-columns: 34px minmax(0,1fr) 18px; align-items: center; gap: 10px; min-height: 54px; padding: 10px; border-radius: 11px; list-style: none; cursor: pointer; }
+.diagnosticDisclosure > summary::-webkit-details-marker { display:none; }
+.diagnosticDisclosure > summary:hover, .diagnosticDisclosure[open] > summary { background: var(--home-sage, var(--control-hover)); }
+.disclosureIcon { display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--home-line, var(--color-divider)); border-radius:8px; background:var(--home-paper, var(--control-surface)); }
+.disclosureIcon, .disclosureChevron { color:var(--home-accent, var(--color-action)); }
+.diagnosticDisclosure[open] .disclosureChevron { transform:rotate(180deg); }
+.disclosureText {display:grid;gap:2px;line-height:1.35;overflow-wrap:anywhere;}
+.disclosureText strong {font-weight:700;}
+.disclosureText small {color:var(--home-muted, var(--color-text-secondary));font-size:14px;}
+.diagnosticResolution { padding: 14px 12px 16px; overflow-wrap: anywhere; }
 .diagnosticResolution p { margin: 0 0 9px; white-space: pre-line; }
 .diagnosticResolution p:last-child { margin-bottom: 0; }
-.answerKey { display: grid; gap: 8px; margin: 0 0 16px; padding-inline-start: 30px; list-style: decimal; overflow-wrap: anywhere; }
-.answerKey span { display: block; color: var(--color-text-secondary); }
+.answerKey { display:grid; margin:0; padding:4px 12px 10px; list-style:none; overflow-wrap:anywhere; }
+.answerKey > li { display:grid; grid-template-columns:30px minmax(0,1fr); gap:10px; align-items:start; padding:12px 0; }
+.answerKey > li + li { border-top:1px solid var(--home-line,var(--color-divider)); }
+.answerKeyContent { min-width:0; }
+.answerKeyHeading { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
+.answerKeyHeading > strong { font-size:16px; }
+.answerKeyStatus { color:var(--answer-state); font-size:14px; font-weight:750; }
+.answerKeyIcon { display:grid; place-items:center; width:30px; height:30px; border-radius:8px; background:var(--answer-tint); color:var(--answer-state); }
+.answerKey [data-answer-status="correct"] { --answer-state:var(--home-accent,var(--home-green-hover,#185d29)); --answer-tint:var(--home-sage,#edf4e8); }
+.answerKey [data-answer-status="incorrect"] { --answer-state:var(--home-error,#923327); --answer-tint:var(--home-error-bg,#faeae7); }
+.answerKey [data-answer-status="blank"] { --answer-state:var(--home-muted,var(--color-text-secondary)); --answer-tint:var(--home-canvas,var(--control-hover)); }
+.answerKeyDetail { display:flex; flex-wrap:wrap; column-gap:14px; margin-top:3px; color:var(--home-muted,var(--color-text-secondary)); font-size:14px; line-height:1.55; }
+.answerKeyDetail strong { color:var(--home-ink,var(--foreground)); font-weight:700; }
 .diagnosticPremium { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--home-line, var(--color-divider)); }
 .diagnosticPremium h2 { font-size: 20px; font-weight: 650; }
 .diagnosticPremium p { margin-top: 8px; }
-.diagnosticPrice { color: var(--home-muted, var(--color-text-secondary)); font-size: 15px; }
-.diagnosticPrice strong { color: var(--home-ink, var(--foreground)); }
+.diagnosticActions {display:grid;gap:10px;margin-top:12px;}
+.diagnosticActions :is(a.actionLink,a.secondaryLink) {width:100%;margin:0;min-height:48px;text-align:center;}
+.diagnosticActions .premiumAction {background-image:linear-gradient(110deg,var(--home-green-hover,#185d29),var(--home-green,#237b38));}
+.diagnosticActions .freeAction {
+  gap:8px;font-weight:700;background:var(--home-paper,var(--control-surface));
+  border-color:color-mix(in srgb,var(--home-accent,var(--color-action)) 45%,var(--home-line,var(--control-border)));
+}
+.diagnosticActions .freeAction:hover {background:var(--home-sage,var(--control-hover));border-color:var(--home-accent,var(--color-action));}
+.freeAction svg {flex:none;}

@@ -2,7 +2,7 @@ export type HistoryKind = "tests" | "practice" | "simulations";
 export type Cursor = { at: string; id: string };
 export type HistoryItem = Cursor & { score?: number; total?: number; subject?: string; topic?: string; correct?: boolean; title?:string; durationSeconds?:number };
 export type HistoryPage = { items: HistoryItem[]; next: Cursor | null };
-export type PracticeReview = Cursor & { subject: string; topic: string; statement: string; options: string[]; answer: string; correctAnswer: string; correct: boolean; explanation: string };
+export type PracticeReview = Cursor & { questionId?: string; subject: string; topic: string; statement: string; options: string[]; answer: string; correctAnswer: string; correct: boolean; explanation: string };
 export const isHistoryId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const subjects=["matematica","portugues","ciencias","historia","geografia"];
 function obj(v:unknown):Record<string,unknown>{if(!v || typeof v!=="object" || Array.isArray(v))throw new Error("invalid_history");return v as Record<string,unknown>;}
@@ -31,5 +31,5 @@ export function parseHistory(v:unknown,kind:HistoryKind):HistoryPage {
 export function parsePracticeReview(v:unknown):PracticeReview {
  const x=obj(v),c=cursor(x);
  if(typeof x.subject!=="string" || !subjects.includes(x.subject)||typeof x.topic!=="string"||typeof x.statement!=="string"||!x.statement||!Array.isArray(x.options)||x.options.length!==5||x.options.some(v=>typeof v!=="string"||!v) || typeof x.answer!=="string"||!/^[A-E]$/.test(x.answer)||typeof x.correctAnswer!=="string"||!/^[A-E]$/.test(x.correctAnswer)||x.correct!==(x.answer===x.correctAnswer)||typeof x.explanation!=="string"||!x.explanation)throw new Error("invalid_history");
- return {...c,subject:x.subject,topic:x.topic,statement:x.statement,options:x.options,answer:x.answer,correctAnswer:x.correctAnswer,correct:x.correct as boolean,explanation:x.explanation};
+ return {...c,...(isHistoryId(x.questionId)?{questionId:x.questionId}:{}),subject:x.subject,topic:x.topic,statement:x.statement,options:x.options,answer:x.answer,correctAnswer:x.correctAnswer,correct:x.correct as boolean,explanation:x.explanation};
 }

@@ -9,22 +9,28 @@ type Dependencies={rpc:(name:string,args:Record<string,unknown>)=>Promise<unknow
 export function directService(deps:Dependencies){
  const read=async(user:string)=>(await deps.rpc("read_direct_checkout",{p_user_id:user})) as Attempt|null;
  async function view(user:string):Promise<DirectState>{
-  const access=await deps.access(user),row=await read(user),base={hasPremium:access.hasPremium,serverNow:new Date(deps.now()).toISOString()};
+  const access=await deps.access(user),base={hasPremium:access.hasPremium,serverNow:new Date(deps.now()).toISOString()};
   if(access.hasPremium)return {...base,status:"complete"};
+  const row=await read(user);
   if(!row)return {...base,status:"empty"};
   return {...base,status:row.state,method:row.method,...(row.state==="unknown"?{canResume:!!row.payload&&Date.parse(row.intent_expires_at??"")>deps.now()&&deps.now()-Date.parse(row.created_at)<23*3600000}:{}),...(row.qr_code&&row.qr_expires_at?{qrCode:row.qr_code,qrImage:await deps.qr(row.qr_code),expiresAt:row.qr_expires_at}:{})};
  }
  async function execute(user:User,input:DirectInput):Promise<DirectState>{
-  if((await deps.access(user.id)).hasPremium)throw Error("already_premium");
-  const offer=deps.offer(),existing=await read(user.id),lease=randomUUID();
+  if((await deps.access(user.id)).hasPremium){
+   if(input.action==="refresh")return {status:"complete",hasPremium:true,serverNow:new Date(deps.now()).toISOString()};
+   throw Error("already_premium");
+  }
+  const existing=await read(user.id);
   if(input.action==="refresh"){
    if(existing?.order_id&&["awaiting","paid"].includes(existing.state)){
+    const offer=deps.offer();
     if(!await deps.rpc("claim_direct_refresh",{p_user_id:user.id,p_id:existing.id}))return view(user.id);
     const order=await deps.order(existing.order_id),state=directOrderState(order,{id:existing.order_id,reference:existing.reference,product:offer.productId});
     if(state)await deps.rpc("refresh_direct_checkout",{p_user_id:user.id,p_id:existing.id,p_order:existing.order_id,p_state:state});
    }
    return view(user.id);
   }
+  const offer=deps.offer(),lease=randomUUID();
   let result:{claimed:boolean;attempt:Attempt};
   if(input.action==="resume"){
    if(existing)await deps.validate(offer,existing.method);

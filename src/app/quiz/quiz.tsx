@@ -11,6 +11,7 @@ import { requestResult, ResultRequestError } from "@/lib/quiz/result-client";
 import styles from "./quiz.module.css";
 import CorrectionLoading from "./correction-loading";
 import {withResultTransition} from "@/lib/quiz/result-transition";
+import QuestionFigure, { questionPrompt } from "./question-figure";
 
 type Failure = "unavailable" | "network" | "expired" | "limited";
 type Screen = { kind: "loading" } | { kind: "error"; reason: Failure } | { kind: "ready"; quiz: GuestQuiz };
@@ -122,7 +123,10 @@ export function QuizSession({ quiz, preview, onExpire, onFinish, simulation = fa
     try {
       // Keep rendering here until both the provider and the visual transition finish.
       const showResult=await withResultTransition(async()=>{
-        if(preview&&!onFinish)return ()=>router.push("/quiz/result/preview");
+        if(preview&&!onFinish){
+          const answers=submittedAnswers.current!.map(({answer})=>answer).join("");
+          return ()=>router.push(`/quiz/result/preview?ilustrado=1&respostas=${encodeURIComponent(answers)}`);
+        }
         if(onFinish){const commit=await onFinish(submittedAnswers.current!);return ()=>{commit();if(!preview)try{sessionStorage.removeItem("simulation-"+quiz.id);}catch{}};}
         await requestResult(submittedAnswers.current!);
         return ()=>router.replace("/quiz/result");
@@ -163,7 +167,8 @@ export function QuizSession({ quiz, preview, onExpire, onFinish, simulation = fa
     <>
       <div className={styles.progressHeading}><span aria-live="polite">Questão {index + 1} de {quiz.questions.length}</span><span>{subjects[question.subject] ?? question.subject}</span></div>
       <progress className={styles.progress} value={index + 1} max={quiz.questions.length} aria-label={`Posição no teste: questão ${index + 1} de ${quiz.questions.length}`} />
-      <h1 className={styles.question} id="question-title" ref={heading} tabIndex={-1}>{question.statement}</h1>
+      <h1 className={styles.question} id="question-title" ref={heading} tabIndex={-1}>{questionPrompt(question)}</h1>
+      <QuestionFigure question={question}/>
       <fieldset className={styles.options} aria-labelledby="question-title">
         <legend className={styles.srOnly}>Escolha uma alternativa</legend>
         {question.options.map((option, position) => {

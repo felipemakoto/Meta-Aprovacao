@@ -69,7 +69,7 @@ export function RetentionFunnel({ report, range }: { report: RetentionReport | n
           <h3 className="font-semibold">Oferta após o diagnóstico</h3>
           <dl className="text-sm divide-y divide-[var(--border)]">
             {[
-              ["Diagnósticos salvos", m.diagnosed], ["Abriram a chamada Premium", m.diagnosticGateViews],
+              ["Diagnósticos salvos", m.diagnosed],
               ["Clicaram para conhecer o plano", m.diagnosticGateClicks], ["Viram a página da oferta", m.diagnosticOfferViews],
             ].map(([label, value]) => <div key={label} className="flex justify-between gap-3 py-2">
               <dt className="text-[var(--text-secondary)]">{label}</dt><dd className="font-semibold tabular-nums">{number.format(Number(value))}</dd>
@@ -80,6 +80,10 @@ export function RetentionFunnel({ report, range }: { report: RetentionReport | n
 
       <div>
         <h3 className="font-semibold mb-2">Da oferta ao pagamento</h3>
+        {report.checkoutOpenings && <dl className="mb-3 grid gap-2 text-sm sm:grid-cols-2">
+          <div><dt>Abriram o pagamento no site</dt><dd className="font-semibold tabular-nums">{number.format(report.checkoutOpenings.paymentPage)}</dd></div>
+          <div><dt>Foram encaminhados para a Cakto</dt><dd className="font-semibold tabular-nums">{number.format(report.checkoutOpenings.caktoHandoff)}</dd></div>
+        </dl>}
         <div className="grid gap-3 sm:grid-cols-2">
           {report.offers.map(offer => <div key={offer.source} className="border border-[var(--border)] rounded-xl p-3">
             <h4 className="font-semibold mb-2">{offerLabels[offer.source]}</h4>

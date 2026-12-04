@@ -2,7 +2,7 @@ import { analyticsChoiceKey, parseAnalyticsChoice } from "./analytics.ts";
 
 const retentionEvents = [
   "return_direct", "return_email", "return_push", "push_android_granted", "push_android_denied",
-  "diagnostic_gate_view", "diagnostic_gate_click",
+  "diagnostic_gate_view", "diagnostic_gate_click", "checkout_payment_page", "checkout_cakto_handoff",
 ] as const;
 export type RetentionEvent = (typeof retentionEvents)[number];
 

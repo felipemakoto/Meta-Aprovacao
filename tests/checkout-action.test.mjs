@@ -11,7 +11,7 @@ function setup(transport,props){
  global.window={location:{assign:url=>destinations.push(url)},addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:name=>listeners.delete(name)};
  const filename=new URL('../src/app/premium/checkout-action.tsx',import.meta.url).pathname.replace(/^\/([A-Za-z]:\/)/,'$1');
  const mod=new Module(filename);mod.paths=Module._nodeModulePaths(process.cwd());
- mod.require=name=>name==='next/navigation'?{useRouter:()=>({push:url=>destinations.push(url)})}:name==='./checkout-events'?{trackCheckout:(...args)=>events.push(args)}:name==='react'?{useEffect:fn=>fn(),useRef:current=>({current}),useState:value=>[value,next=>changes.push(next)]}:name.endsWith('.css')?{primary:'primary',note:'note'}:require(name);
+ mod.require=name=>name==='next/navigation'?{useRouter:()=>({push:url=>destinations.push(url)})}:name==='./checkout-events'?{trackCheckout:(...args)=>events.push(args)}:name==='@/lib/retention-events'?{recordRetentionEvent(){}}:name==='react'?{useEffect:fn=>fn(),useRef:current=>({current}),useState:value=>[value,next=>changes.push(next)]}:name.endsWith('.css')?{primary:'primary',note:'note'}:require(name);
  mod._compile(ts.transpileModule(readFileSync(filename,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,filename);
  const tree=mod.exports.default(props),button=tree.props.children[0];
  return {click:button.props.onClick,mobileClick:tree.props.children[2]?.props?.children[1].props.onClick,changes,destinations,requests,events,listeners,restore(){global.fetch=oldFetch;if(oldWindow===undefined)delete global.window;else global.window=oldWindow;}};

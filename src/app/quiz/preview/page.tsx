@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Quiz from "../quiz";
 import type { GuestQuiz } from "@/lib/quiz/contract";
-import catalog from "../../../../content/quiz-inicial.json";
+import questions from "../../../../content/quiz-inicial-ilustrado-revisado.json";
 export const dynamic = "force-dynamic";
 export default async function QuizPreview() {
   if (process.env.NODE_ENV !== "development") notFound();
@@ -12,7 +12,7 @@ export default async function QuizPreview() {
   // The server projects only public fields, even for the local preview.
   const quiz: GuestQuiz = {
     id: "local-preview", startedAt: new Date(now).toISOString(), expiresAt: new Date(now + 1800000).toISOString(), questionCount: 10,
-    questions: catalog.questions.map(q=>({id:q.id,position:q.position,version:1,subject:q.subject,topic:q.topic,statement:q.statement,options:q.options})),
+    questions: questions.map(q=>({id:q.id,position:q.position,version:1,subject:q.subject,topic:q.topic,statement:q.statement,options:q.options})),
   };
   return <Quiz preview={quiz} />;
 }

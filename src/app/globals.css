@@ -67,6 +67,29 @@ button { min-height: 44px; }
 button:disabled { box-shadow: none; }
 button, a, summary { transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, translate var(--motion-fast) var(--motion-ease), scale var(--motion-fast) var(--motion-ease); }
 button:enabled:active, a:active { box-shadow: none; }
+/* Content disclosures use one visual cue. Navigation menus and custom triggers keep their own. */
+:where(main) details:not([data-disclosure-custom]) > summary:not(:has(> svg)) {
+  position: relative;
+  list-style: none;
+  min-height: 44px;
+  padding-inline-end: 25px;
+  cursor: pointer;
+}
+:where(main) details:not([data-disclosure-custom]) > summary:not(:has(> svg))::-webkit-details-marker { display: none; }
+:where(main) details:not([data-disclosure-custom]) > summary:not(:has(> svg))::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateY(-65%) rotate(45deg);
+}
+:where(main) details[open]:not([data-disclosure-custom]) > summary:not(:has(> svg))::after {
+  transform: translateY(-30%) rotate(225deg);
+}
 input, select, textarea, label:has(input[type="radio"]) { transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
 
 @keyframes meta-pop-enter {
@@ -110,7 +133,7 @@ html[data-density="compact"] main :where(li){padding-block:8px;}
 body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding-top:env(safe-area-inset-top);}
 body>footer{padding-bottom:max(24px,env(safe-area-inset-bottom));}
 @media (max-width: 959px) {
-  body:has([data-checkout-variant]) { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  body:has([data-checkout-variant] [data-mobile-checkout]) { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 }
 html[data-pwa="standalone"][data-pwa-mobile] body:not(:has([data-study-exam="true"])):not(:has(.admin-theme)) header[data-app-header="true"]:not([data-landing-page] header){display:none !important;}
 html[data-pwa="standalone"][data-pwa-mobile] body:not(:has([data-study-exam="true"])):not(:has(.admin-theme))>footer{padding-bottom:calc(96px + env(safe-area-inset-bottom));}

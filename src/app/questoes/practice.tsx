@@ -10,6 +10,7 @@ import styles from "./practice.module.css";
 import {useDailyLimits} from "@/lib/quiz/use-daily-limits";
 import {dailyLimitMessage} from "@/lib/quiz/limits-contract";
 import CorrectionLoading from "../quiz/correction-loading";
+import QuestionFigure, { questionPrompt } from "../quiz/question-figure";
 import {devicePreferences,preferenceEvent} from "@/lib/account/settings-device";
 const initial:Filters={subject:"matematica",topic:"",difficulty:"all",exam:"all"};
 const sample:PracticeQuestion={id:"00000000-0000-4000-8000-000000000019",questionId:"00000000-0000-4000-8000-000000000001",expiresAt:"2030-01-01T00:00:00Z",subject:"matematica",topic:"Porcentagem",statement:"Uma mochila custa R$ 80,00. Com 15% de desconto, qual é o preço final?",options:["R$ 12,00","R$ 68,00","R$ 65,00","R$ 72,00","R$ 92,00"]};
@@ -88,7 +89,7 @@ export default function Practice({preview=false,unavailable=false,limitReached=f
       <form ref={filtersForm} onSubmit={e=>{e.preventDefault();void run("next");}}><fieldset className={styles.filters} disabled={busy||unavailable||restoring||restoreError}>
         <div className={styles.field}><label htmlFor="subject">Matéria</label><ChoiceMenu id="subject" value={filters.subject} onValueChange={nextValue => change("subject",nextValue)}>{Object.entries(subjects).map(([v,label])=><option key={v} value={v}>{label}</option>)}</ChoiceMenu></div>
         <div className={styles.field}><label htmlFor="topic">Assunto</label><ChoiceMenu id="topic" value={filters.topic} onValueChange={nextValue => change("topic",nextValue)}><option value="">Todos</option>{filters.topic && !topics.includes(filters.topic) && <option>{filters.topic}</option>}{topics.map(t=><option key={t}>{t}</option>)}</ChoiceMenu></div>
-        <details className={styles.advanced}>
+        <details className={styles.advanced} data-disclosure-custom>
           <summary>Mais filtros{(filters.difficulty!=="all"||filters.exam!=="all")?" · ativos":""}</summary>
           <div className={styles.advancedGrid}>
             <div className={styles.field}><label htmlFor="difficulty">Dificuldade</label><ChoiceMenu id="difficulty" value={filters.difficulty} onValueChange={nextValue => change("difficulty",nextValue)}>{[["all","Todas"],["easy","Fácil"],["medium","Média"],["hard","Difícil"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</ChoiceMenu></div>
@@ -99,7 +100,8 @@ export default function Practice({preview=false,unavailable=false,limitReached=f
       </fieldset></form>
       {topicsError&&<p className={styles.notice}>Não foi possível carregar os assuntos. Você pode praticar com “Todos” ou mudar a matéria para tentar novamente.</p>}
       <div ref={feedback?undefined:status} tabIndex={-1} role="status" aria-live="polite">{message&&<p className={styles.notice}>{message}{message===messages.login_required&&<> <Link href="/login">Entrar</Link></>}</p>}</div>
-      {question?<section className={styles.content}><p className={styles.metadata}>{subjects[question.subject as keyof typeof subjects]} · {question.topic}</p><h2 ref={heading} tabIndex={-1} className={`${base.question} ${styles.question}`}>{question.statement}</h2>
+      {question?<section className={styles.content}><p className={styles.metadata}>{subjects[question.subject as keyof typeof subjects]} · {question.topic}</p><h2 ref={heading} tabIndex={-1} className={`${base.question} ${styles.question}`}>{questionPrompt({id:question.questionId,statement:question.statement})}</h2>
+      <QuestionFigure question={{id:question.questionId,statement:question.statement}}/>
         <form onSubmit={e=>{e.preventDefault();void run("answer");}}><fieldset className={base.options} disabled={busy||!!feedback}><legend className={base.srOnly}>Escolha uma alternativa</legend>{question.options.map((option,i)=>{const letter="ABCDE"[i];return <label className={base.option} key={letter}><input type="radio" name="answer" value={letter} required checked={answer===letter} onChange={()=>setAnswer(letter)} /><span className={base.letter}>{letter}</span><span>{option}</span></label>;})}</fieldset>
         {!feedback&&<button className={base.continue} disabled={busy||!answer}>{busy?"Conferindo…":"Conferir resposta"}<Image src="/icons/arrow-right.svg" width={23} height={23} alt="" /></button>}</form>
         {correcting&&<CorrectionLoading compact title="Conferindo sua resposta…"/>}

@@ -12,6 +12,7 @@ import base from "../quiz.module.css";
 import styles from "./result.module.css";
 import IntroResult from "./intro-result";
 import CorrectionLoading from "../correction-loading";
+import QuestionFigure, { questionPrompt } from "../question-figure";
 
 const subjects: Record<string,string> = { matematica: "Matemática", portugues: "Português", ciencias: "Ciências", historia: "História", geografia: "Geografia" };
 type Screen = { kind: "loading" } | { kind: "ready"; result: QuizResult } | { kind: "error"; expired: boolean; login: boolean };
@@ -69,7 +70,8 @@ function ResultContent({ result, preview, saved, initialReview, studyHref, after
     <h1 className={styles.reviewTitle} ref={heading} tabIndex={-1}>Revisão {review.mode === "errors" ? "dos erros" : "das respostas"}</h1>
     <div className={styles.position}><span aria-live="polite">{review.mode === "errors" ? `Erro ${review.index + 1} de ${items.length}` : `Questão ${review.index + 1} de ${items.length}`}</span><span>{subjects[question.subject] ?? question.subject}</span></div>
     <progress className={base.progress} value={review.index + 1} max={items.length} aria-label={`Revisão: ${review.index + 1} de ${items.length}`} />
-    <h2 className={styles.question}>{question.statement}</h2>
+    <h2 className={styles.question}>{questionPrompt(question)}</h2>
+    <QuestionFigure question={question}/>
     <p className={styles.original}>Questão {question.position} do teste · {question.correct ? "Você acertou" : "Você errou"}</p>
     <div className={styles.answer}><span>Sua resposta:</span><b className={base.letter}>{question.answer}</b><span>{question.answer==="-"?"Não respondida":question.options["ABCDE".indexOf(question.answer)]}</span></div>
     <div className={`${styles.answer} ${styles.correct}`}><span>Correta:</span><b className={base.letter}>{question.correctAnswer}</b><span>{question.options["ABCDE".indexOf(question.correctAnswer)]}</span></div>

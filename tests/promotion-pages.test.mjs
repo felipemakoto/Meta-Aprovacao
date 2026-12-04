@@ -22,7 +22,7 @@ function loadTsx(relative,mocks={}){
 const PlanOptions=loadTsx('../src/app/premium/plan-options.tsx',{
  '@/lib/premium-study/contract':{studyAreas:{plan:'Plano de estudos',calendar:'Calendário'}},
  '@/lib/subscriptions/checkout-launch':{checkoutEnabled:true},
- './checkout-action':{__esModule:true,default:loadTsx('../src/app/premium/checkout-action.tsx',{'next/navigation':{useRouter:()=>({push(){}})},'./checkout-events':{trackCheckout(){}}})},
+ './checkout-action':{__esModule:true,default:loadTsx('../src/app/premium/checkout-action.tsx',{'next/navigation':{useRouter:()=>({push(){}})},'./checkout-events':{trackCheckout(){}},'@/lib/retention-events':{recordRetentionEvent(){}}})},
  './continue-study':{__esModule:true,default:()=>createElement('button',null,'Fazer meu simulado grátis')},
 });
 const Premium=loadTsx('../src/app/premium/premium.tsx',{
@@ -31,7 +31,7 @@ const Premium=loadTsx('../src/app/premium/premium.tsx',{
   '@/lib/subscriptions/contract':contract,
   '@/lib/subscriptions/checkout-launch':{checkoutEnabled:true},
   '@/lib/premium-study/contract':{studyAreas},
-  './checkout-action':{__esModule:true,default:loadTsx('../src/app/premium/checkout-action.tsx',{'next/navigation':{useRouter:()=>({push(){}})},'./checkout-events':{trackCheckout(){}}})},
+  './checkout-action':{__esModule:true,default:loadTsx('../src/app/premium/checkout-action.tsx',{'next/navigation':{useRouter:()=>({push(){}})},'./checkout-events':{trackCheckout(){}},'@/lib/retention-events':{recordRetentionEvent(){}}})},
   './checkout-observer':{__esModule:true,default:()=>null},
   './checkout-events':{checkoutVariant:'clarity-v1'},
  })},
